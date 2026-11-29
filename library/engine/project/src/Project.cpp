@@ -77,6 +77,7 @@ TG_META_CLASS_BEGIN
 TG_META_PROPERTY(name, std::string)
 TG_META_PROPERTY(identifier, std::string)
 TG_META_PROPERTY(type, triglav::project::ProjectType)
+TG_META_PROPERTY(version, std::string)
 TG_META_PROPERTY(engine, std::string)
 TG_META_ARRAY_PROPERTY(resource_mapping, triglav::project::ResourcePathMapping)
 TG_META_PROPERTY(import_settings, triglav::project::ImportSettings)

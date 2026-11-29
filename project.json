@@ -2,6 +2,7 @@
   "name": "Triglav Engine",
   "identifier": "triglav",
   "type": "engine",
+  "version": "0.0.1",
   "resource_mapping": [
     {
       "engine_path": "engine/",

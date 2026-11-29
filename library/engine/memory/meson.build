@@ -1,8 +1,12 @@
 memory_sources = files([
-                              'include/triglav/memory/HeapAllocator.hpp',
-                              'include/triglav/memory/Memory.hpp',
-                              'src/HeapAllocator.cpp',
-                              'src/Memory.cpp',
+# !GENERATED
+        'include/triglav/memory/ArenaAllocator.hpp',
+        'include/triglav/memory/HeapAllocator.hpp',
+        'include/triglav/memory/Memory.hpp',
+        'src/ArenaAllocator.cpp',
+        'src/HeapAllocator.cpp',
+        'src/Memory.cpp',
+# !END
                           ])
 
 memory_deps = [core]

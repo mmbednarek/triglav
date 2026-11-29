@@ -195,25 +195,102 @@ enum class ResourceAccess
 
 TRIGLAV_DECL_FLAGS(ResourceAccess)
 
+enum class Status
+{
+   Success,
+   OutOfVRAM,
+   OutOfMemory,
+};
+
+template<typename T>
+using Result = std::expected<T, Status>;
+
+using EmptyResult = Result<std::monostate>;
+
 enum class ShaderStage
 {
-   Vertex,
-   Domain,
-   Hull,
-   Geometry,
-   Pixel,
-   Compute,
-   RayGeneration,
-   AnyHit,
-   ClosestHit,
-   Miss,
-   Intersection,
-   Callable,
-   Task,
-   Mesh,
+   None = 0,
+   Vertex = (1 << 0),
+   Domain = (1 << 1),
+   Hull = (1 << 2),
+   Geometry = (1 << 3),
+   Pixel = (1 << 4),
+   Compute = (1 << 5),
+   RayGeneration = (1 << 6),
+   AnyHit = (1 << 7),
+   ClosestHit = (1 << 8),
+   Miss = (1 << 9),
+   Intersection = (1 << 10),
+   Callable = (1 << 11),
+   Task = (1 << 12),
+   Mesh = (1 << 13),
    MaxValue,
 
    Fragment = Pixel,
+};
+
+TRIGLAV_DECL_FLAGS(ShaderStage)
+
+enum class TextureUsage
+{
+   None = 0,
+   TransferSrc = (1 << 0),
+   TransferDst = (1 << 1),
+   Sampled = (1 << 2),
+   RenderTarget = (1 << 3),
+   DepthTarget = (1 << 4),
+   Transient = (1 << 5),
+   Storage = (1 << 6),
+};
+
+struct TextureCreateInfo
+{
+   Format format;
+   Vector2i dimensions;
+   TextureUsage usage;
+   int mip_count;
+};
+
+struct Texture
+{
+   uintptr_t address;
+};
+
+enum class BufferUsage
+{
+   None = 0,
+   Stage = (1 << 0),
+   TransferSrc = (1 << 1),
+   TransferDst = (1 << 2),
+   ConstantBuffer = (1 << 3),
+   VertexBuffer = (1 << 4),
+   IndexBuffer = (1 << 5),
+   UnorderedAccess = (1 << 6),
+   AccelerationStructure = (1 << 7),
+   AccelerationStructureRead = (1 << 8),
+   ShaderBindingTable = (1 << 9),
+   Indirect = (1 << 10),
+};
+
+struct BufferCreateInfo
+{
+   mem_size buffer_size;
+   BufferUsage usage;
+};
+
+struct Buffer
+{
+   uintptr_t address;
+};
+
+struct SamplerState
+{
+   uintptr_t address;
+};
+
+struct JobHandle
+{
+   uintptr_t address;
 };
 
 inline u32 calculate_mip_count(const Vector2i& dims)

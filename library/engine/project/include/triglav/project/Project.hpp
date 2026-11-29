@@ -43,6 +43,7 @@ struct ProjectMetadata
    std::string name;
    std::string identifier;
    ProjectType type;
+   std::string version;
    std::string engine;
    std::vector<ResourcePathMapping> resource_mapping;
    ImportSettings import_settings;

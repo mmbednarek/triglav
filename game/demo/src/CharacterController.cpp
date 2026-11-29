@@ -98,7 +98,7 @@ void CharacterController::jump()
    assert(level != nullptr);
 
    auto& movement = level->mut_component<triglav::physics::Movement>(m_character_id);
-   movement.motion += Vector3{0, 0, 10.0f};
+   movement.motion += Vector3{0, 0, 20.0f};
    movement.is_on_ground = false;
 }
 
@@ -151,8 +151,8 @@ void CharacterController::on_view(const Vector2 value)
    static constexpr float MIN_PITCH = -0.4f * triglav::PI;
    static constexpr float MAX_PITCH = 0.4f * triglav::PI;
 
-   m_camera_yaw -= value.x * 0.005f;
-   m_camera_pitch -= value.y * 0.005f;
+   m_camera_yaw -= value.x * 0.003f;
+   m_camera_pitch -= value.y * 0.003f;
    m_camera_pitch = std::clamp(m_camera_pitch, MIN_PITCH, MAX_PITCH);
 
    m_camera_yaw = std::fmod(m_camera_yaw, 2.0f * triglav::PI);
