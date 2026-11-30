@@ -16,3 +16,4 @@ debug
 .vscode
 library/external/slang/linux_x86_64
 library/external/slang/windows_x86_64
+library/external/vulkan_headers

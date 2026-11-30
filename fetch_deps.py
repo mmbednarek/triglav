@@ -1,8 +1,10 @@
 #!/usr/bin/python3
 import argparse
 import platform
+import os
 import shutil
 import sys
+import stat
 import tarfile
 import tempfile
 import urllib.request
@@ -31,16 +33,14 @@ DEPENDENCIES: list[Dependency] = [
         },
         strip_top_level_dir=False,
     ),
-    # Example for adding another library later:
-    # Dependency(
-    #     name="glfw",
-    #     version="3.4",
-    #     urls_by_platform={
-    #         "linux": "https://example.com/glfw-3.4-linux-x86_64.tar.gz",
-    #         "windows": "https://example.com/glfw-3.4-windows-x86_64.zip",
-    #     },
-    #     strip_top_level_dir=True,
-    # ),
+    Dependency(
+        name="vulkan_headers",
+        version="v1.4.369",
+        urls_by_platform={
+            "*": "https://github.com/KhronosGroup/Vulkan-Headers/archive/refs/tags/v1.4.369.zip",
+        },
+        strip_top_level_dir=True,
+    ),
 ]
 
 
@@ -69,16 +69,32 @@ def download_file(url: str, dest_path: Path) -> None:
     with urllib.request.urlopen(request, timeout=120) as response, open(dest_path, "wb") as out_file:
         shutil.copyfileobj(response, out_file)
 
-
 def safe_extract_zip(archive_path: Path, target_dir: Path) -> None:
     target_resolved = target_dir.resolve()
+
     with zipfile.ZipFile(archive_path, "r") as zf:
         for member in zf.infolist():
-            member_path = (target_dir / member.filename).resolve()
-            if not member_path.is_relative_to(target_resolved):
+            # 1. Resolve against current disk state (catches symlinks created by earlier entries)
+            dest_path = (target_dir / member.filename).resolve()
+            if not dest_path.is_relative_to(target_resolved):
                 raise RuntimeError(f"Unsafe zip entry detected (path traversal): {member.filename}")
-        zf.extractall(target_dir)
 
+            mode = member.external_attr >> 16
+
+            if stat.S_ISLNK(mode):
+                # 2. Validate where the symlink itself points
+                link_target = zf.read(member).decode("utf-8")
+                resolved_target = (dest_path.parent / link_target).resolve()
+                if not resolved_target.is_relative_to(target_resolved):
+                    raise RuntimeError(f"Unsafe symlink target detected: {member.filename} -> {link_target}")
+
+                dest_path.parent.mkdir(parents=True, exist_ok=True)
+                if dest_path.exists() or dest_path.is_symlink():
+                    dest_path.unlink()
+                os.symlink(link_target, dest_path)
+            else:
+                # 3. Extract regular files and directories individually
+                zf.extract(member, target_dir)
 
 def safe_extract_tar(archive_path: Path, target_dir: Path) -> None:
     target_resolved = target_dir.resolve()
@@ -114,11 +130,17 @@ def flatten_single_top_level_dir(target_dir: Path) -> None:
 
 
 def install_dependency(dep: Dependency, plat: str, arch: str, force: bool = False) -> Path:
-    if plat not in dep.urls_by_platform:
-        raise RuntimeError(f"Dependency '{dep.name}' has no URL configured for platform '{plat}'")
+    url = ""
+    dest_dir = ""
 
-    url = dep.urls_by_platform[plat]
-    dest_dir = BASE_EXTERNAL_DIR / dep.name / f"{plat}_{arch}"
+    if "*" in dep.urls_by_platform:
+        url = dep.urls_by_platform["*"]
+        dest_dir = BASE_EXTERNAL_DIR / dep.name
+    elif plat in dep.urls_by_platform:
+        url = dep.urls_by_platform[plat]
+        dest_dir = BASE_EXTERNAL_DIR / dep.name / f"{plat}_{arch}"
+    else:
+        raise RuntimeError(f"Dependency '{dep.name}' has no URL configured for platform '{plat}'")
 
     if dest_dir.exists() and not force:
         print(f"[{dep.name}] Already unpacked at {dest_dir}. Use --force to re-download and overwrite.")

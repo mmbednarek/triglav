@@ -524,7 +524,8 @@ geometry::BoundingBox LevelBVH::bounding_box(const world::EntityID entity_id) co
 Collider LevelBVH::collider(const world::EntityID entity_id) const
 {
    if (const auto* capsule_comp = m_level.component_opt<CapsuleComponent>(entity_id); capsule_comp != nullptr) {
-      const auto& transform = m_level.component_opt<Transform3D>(entity_id, Transform3D::identity());
+      const auto default_transform = Transform3D::identity();
+      const auto& transform = m_level.component_opt<Transform3D>(entity_id, default_transform);
       auto collider = Collider::capsule(capsule_comp->capsule.transform(transform.to_matrix()));
       return collider;
    }

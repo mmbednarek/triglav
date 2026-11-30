@@ -40,7 +40,8 @@ const ColliderRef* BVHProvider::get_bottom_level(const world::EntityID entity_id
       return &it->second;
    }
 
-   const auto& transform = m_level.component_opt<Transform3D>(entity_id, Transform3D::identity());
+   const auto default_transform = Transform3D::identity();
+   const auto& transform = m_level.component_opt<Transform3D>(entity_id, default_transform);
 
    if (const auto* mesh_component = m_level.component_opt<world::Mesh>(entity_id); mesh_component != nullptr) {
       const auto& bvh_mesh = MeshBVHStorage::the().get(mesh_component->name);
