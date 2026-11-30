@@ -8,8 +8,10 @@
 
 #ifdef __linux__
 #define TG_OS linux
+#define TG_OS_LINUX 1
 #elifdef _WIN32
 #define TG_OS windows
+#define TG_OS_WINDOWS 1
 #endif
 
 #ifdef __clang__
@@ -21,10 +23,12 @@
 #endif
 
 #ifdef NDEBUG
+#define TG_BUILD_TYPE release
 // clang-format off
 #define TG_ADD_BUILD_SUFFIX(x) x-r
 // clang-format on
 #else
+#define TG_BUILD_TYPE debug
 #define TG_ADD_BUILD_SUFFIX(x) x
 #endif
 

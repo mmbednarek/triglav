@@ -1,10 +1,9 @@
-subdir('external/mikktspace')
-subdir('external/stbi')
-subdir('external/slang')
+subdir('external')
 
 subdir('misc/testing_core')
 
 subdir('base/core')
+subdir('base/os')
 subdir('base/io')
 subdir('base/meta')
 subdir('engine/memory')

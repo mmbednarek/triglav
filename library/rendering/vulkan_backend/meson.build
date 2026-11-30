@@ -15,14 +15,14 @@ vulkan_backend_sources = files([
 
 vulkan_backend_lib = static_library('vulkan_backend',
                                   sources : vulkan_backend_sources,
-                                  dependencies : [vulkan, desktop, core, threading, io, tg_ktx, json_util, meta, render_core, project],
+                                  dependencies : [tp_vulkan_headers, desktop, core, threading, io, tg_ktx, json_util, meta, render_core, project, os],
                                   include_directories : ['include/triglav/vulkan_backend'],
 )
 
 vulkan_backend = declare_dependency(
     include_directories : ['include'],
     link_with : vulkan_backend_lib,
-    dependencies : [vulkan, desktop, core, threading, io, tg_ktx, render_core],
+    dependencies : [desktop, core, threading, io, tg_ktx, render_core],
 )
 
 subdir('test')

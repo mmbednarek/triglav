@@ -52,10 +52,11 @@ constexpr std::array<const char*, 0> VULKAN_INSTANCE_LAYERS{};
 
 render_core::EmptyResult initialize_vulkan_backend(const desktop::IDisplay* display)
 {
+   if (!init_dt())
+      return std::unexpected(render_core::Status::NoSystemModule);
+
    const auto* project_meta = project::ProjectManager::the().active_project_metadata();
    const auto* engine_meta = project::ProjectManager::the().project_metadata(project::engine_project());
-
-   init_dt();
 
    VkApplicationInfo app_info{VK_STRUCTURE_TYPE_APPLICATION_INFO};
    app_info.pApplicationName = project_meta->identifier.c_str();
@@ -100,6 +101,8 @@ void destroy_vulkan_backend()
    vk().destroy_instance(GlobalState::the().instance, alloc_cbs());
 
    GlobalState::the().instance = nullptr;
+
+   clear_dt();
 }
 
 }// namespace triglav::vulkan_backend

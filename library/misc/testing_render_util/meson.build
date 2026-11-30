@@ -5,7 +5,7 @@ testing_render_util_sources = files([
 
 testing_render_util_lib = static_library('testing_render_util',
                             sources : testing_render_util_sources,
-                            dependencies : [testing_core, io],
+                            dependencies : [testing_core, io, os],
                             include_directories : ['include/triglav/testing_render_util'],
 )
 

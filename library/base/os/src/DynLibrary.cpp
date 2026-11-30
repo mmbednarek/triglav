@@ -1,8 +1,8 @@
-#include "DynLibrary.hpp"
+#include "../include/triglav/os/DynLibrary.hpp"
 
 #include <cassert>
 
-namespace triglav::io {
+namespace triglav::os {
 
 DynLibrary::DynLibrary(const std::string_view path) :
     m_handle(load_library(path))
@@ -15,4 +15,4 @@ DynLibrary::~DynLibrary()
    close_library(m_handle);
 }
 
-}// namespace triglav::io
+}// namespace triglav::os

@@ -2,7 +2,7 @@
 
 #include <dlfcn.h>
 
-namespace triglav::io {
+namespace triglav::os {
 
 LibraryHandle load_library(const std::string_view path)
 {
@@ -19,4 +19,4 @@ SymbolHandle find_library_symbol(const LibraryHandle handle, const std::string_v
    return dlsym(handle, symbol.data());
 }
 
-}// namespace triglav::io
+}// namespace triglav::os

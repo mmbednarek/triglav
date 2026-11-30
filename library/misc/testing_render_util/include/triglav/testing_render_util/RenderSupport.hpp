@@ -1,6 +1,6 @@
 #pragma once
 
-#include "triglav/io/DynLibrary.hpp"
+#include "triglav/os/DynLibrary.hpp"
 
 #include <memory>
 
@@ -23,7 +23,7 @@ class RenderSupport
 
    graphics_api::Device* m_device;
    resource::ResourceManager* m_resource_manager;
-   std::unique_ptr<io::DynLibrary> m_library;
+   std::unique_ptr<os::DynLibrary> m_library;
    RENDERDOC_API_1_6_0* m_render_doc_api;
 
    void initialize_render_doc();

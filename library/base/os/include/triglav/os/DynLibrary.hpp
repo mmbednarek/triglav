@@ -2,7 +2,7 @@
 
 #include <string_view>
 
-namespace triglav::io {
+namespace triglav::os {
 
 using LibraryHandle = void*;
 using SymbolHandle = void*;
@@ -33,4 +33,4 @@ class DynLibrary
    LibraryHandle m_handle;
 };
 
-}// namespace triglav::io
+}// namespace triglav::os

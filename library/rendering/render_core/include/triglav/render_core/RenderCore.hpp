@@ -198,6 +198,7 @@ TRIGLAV_DECL_FLAGS(ResourceAccess)
 enum class Status
 {
    Success,
+   NoSystemModule,
    OutOfVRAM,
    OutOfMemory,
 };
