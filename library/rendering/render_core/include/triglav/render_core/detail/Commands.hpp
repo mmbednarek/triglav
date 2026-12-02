@@ -4,53 +4,56 @@
 #include "Descriptors.hpp"
 #include "triglav/graphics_api/GraphicsApi.hpp"
 
+#define TG_RENDER_COMMAND_LIST          \
+   TG_CMD(BindGraphicsPipeline)         \
+   TG_CMD(BindComputePipeline)          \
+   TG_CMD(BindRayTracingPipeline)       \
+   TG_CMD(BindDescriptors)              \
+   TG_CMD(BindVertexBuffer)             \
+   TG_CMD(BindIndexBuffer)              \
+   TG_CMD(BindShader)                   \
+   TG_CMD(BindTexture)                  \
+   TG_CMD(BindBuffer)                   \
+   TG_CMD(BindSamplerState)             \
+   TG_CMD(BindVertexLayout)             \
+   TG_CMD(PlaceTextureBarrier)          \
+   TG_CMD(PlaceBufferBarrier)           \
+   TG_CMD(DrawPrimitives)               \
+   TG_CMD(DrawIndexedPrimitives)        \
+   TG_CMD(DrawIndexedIndirectWithCount) \
+   TG_CMD(DrawIndirectWithCount)        \
+   TG_CMD(Dispatch)                     \
+   TG_CMD(DispatchIndirect)             \
+   TG_CMD(CopyTextureToBuffer)          \
+   TG_CMD(CopyBufferToTexture)          \
+   TG_CMD(CopyBuffer)                   \
+   TG_CMD(CopyTexture)                  \
+   TG_CMD(CopyTextureRegion)            \
+   TG_CMD(BlitTexture)                  \
+   TG_CMD(FillBuffer)                   \
+   TG_CMD(BeginRenderPass)              \
+   TG_CMD(EndRenderPass)                \
+   TG_CMD(BeginDebugLabel)              \
+   TG_CMD(EndDebugLabel)                \
+   TG_CMD(ImportTexture)                \
+   TG_CMD(ExportTexture)                \
+   TG_CMD(ImportBuffer)                 \
+   TG_CMD(ExportBuffer)                 \
+   TG_CMD(PushConstant)                 \
+   TG_CMD(TraceRays)                    \
+   TG_CMD(ResetQueries)                 \
+   TG_CMD(QueryTimestamp)               \
+   TG_CMD(BeginQuery)                   \
+   TG_CMD(EndQuery)                     \
+   TG_CMD(SetViewport)
+
 namespace triglav::render_core::detail {
 
 enum class CommandID
 {
-   BindGraphicsPipeline,
-   BindComputePipeline,
-   BindRayTracingPipeline,
-
-   BindDescriptors,
-   BindVertexBuffer,
-   BindIndexBuffer,
-
-   BindShader,
-   BindTexture,
-   BindBuffer,
-   BindSamplerState,
-
-   PlaceTextureBarrier,
-   PlaceBufferBarrier,
-   DrawPrimitives,
-   DrawIndexedPrimitives,
-   DrawIndexedPrimitivesWithCount,
-   DrawIndirectWithCount,
-   Dispatch,
-   DispatchIndirect,
-   CopyTextureToBuffer,
-   CopyBufferToTexture,
-   CopyBuffer,
-   CopyTexture,
-   CopyTextureRegion,
-   BlitTexture,
-   FillBuffer,
-   BeginRenderPass,
-   EndRenderPass,
-   BeginDebugLabel,
-   EndDebugLabel,
-   ImportTexture,
-   ExportTexture,
-   ImportBuffer,
-   ExportBuffer,
-   PushConstant,
-   TraceRays,
-   ResetQueries,
-   QueryTimestamp,
-   BeginQuery,
-   EndQuery,
-   SetViewport,
+#define TG_CMD(cmd) cmd,
+   TG_RENDER_COMMAND_LIST
+#undef TG_CMD
 };
 
 struct PassRenderTarget
@@ -136,6 +139,13 @@ struct BindSamplerState
    ResourceAccessFlags access;
 };
 
+struct BindVertexLayout
+{
+   static constexpr CommandID ID = CommandID::BindVertexLayout;
+
+   VertexLayout vertex_layout;
+};
+
 struct PlaceTextureBarrier
 {
    static constexpr CommandID ID = CommandID::PlaceTextureBarrier;
@@ -213,7 +223,7 @@ struct DrawIndexedPrimitives
 
 struct DrawIndexedIndirectWithCount
 {
-   static constexpr CommandID ID = CommandID::DrawIndexedPrimitivesWithCount;
+   static constexpr CommandID ID = CommandID::DrawIndexedIndirectWithCount;
    BufferRef draw_call_buffer{};
    BufferRef count_buffer{};
    u32 max_draw_calls{};

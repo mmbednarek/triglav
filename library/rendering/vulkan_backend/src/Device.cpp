@@ -1,6 +1,8 @@
 #include "Device.hpp"
 
+#include "DispatchTable.hpp"
 #include "GlobalState.hpp"
+#include "HostAllocator.hpp"
 #include "Util.hpp"
 
 #include "triglav/render_core/RenderCore.hpp"
@@ -25,14 +27,27 @@ void tex_info_to_vulkan(const ren::TextureCreateInfo& info, VkImageCreateInfo& o
    out.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
    out.samples = VK_SAMPLE_COUNT_1_BIT;
    out.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
-   out.usage = map_usage_flags(info.usage);
+   out.usage = map_texture_usage_flags(info.usage);
+}
+
+void buffer_info_to_vulkan(const ren::BufferCreateInfo& info, VkBufferCreateInfo& out)
+{
+   out.size = info.buffer_size;
+   out.usage = map_buffer_usage_flags(info.usage);
+   out.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
 }
 
 }// namespace
 
-Device::Device(VkDevice device) :
+Device::Device(const VkPhysicalDevice physical_device, const VkDevice device) :
+    m_physical_device(physical_device),
     m_device(device)
 {
+}
+
+Device::~Device()
+{
+   vk().destroy_device(m_device, alloc_cbs());
 }
 
 ren::EmptyResult Device::create_textures(std::span<const ren::TextureCreateInfo> create_infos, std::span<ren::Texture> out_textures)
@@ -63,14 +78,71 @@ ren::EmptyResult Device::create_textures(std::span<const ren::TextureCreateInfo>
    return ren::OK;
 }
 
-ren::EmptyResult Device::create_buffers(std::span<const ren::BufferCreateInfo> /*create_infos*/, std::span<ren::Buffer> /*out_buffers*/)
+render_core::EmptyResult Device::destroy_textures(const std::span<const render_core::Texture> textures)
 {
-   return std::unexpected(ren::Status::Unsupported);
+   for (const auto tex : textures) {
+      const VkImage vk_image = std::bit_cast<VkImage>(tex);
+      const auto alloc = m_vma_allocations[tex.address];
+      vmaDestroyImage(gs().vma_allocator, vk_image, alloc);
+      m_vma_allocations.erase(tex.address);
+   }
+
+   return ren::OK;
+}
+
+ren::EmptyResult Device::create_buffers(const std::span<const ren::BufferCreateInfo> create_infos, const std::span<ren::Buffer> out_buffers)
+{
+   if (create_infos.size() != out_buffers.size())
+      return std::unexpected(ren::Status::InvalidArgument);
+
+   VkBufferCreateInfo vk_create_info{VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO};
+
+   VmaAllocationCreateInfo alloc_create_info{};
+   alloc_create_info.usage = VMA_MEMORY_USAGE_AUTO;
+
+   auto out_it = out_buffers.begin();
+   for (const auto& info : create_infos) {
+      buffer_info_to_vulkan(info, vk_create_info);
+
+      VkBuffer buffer;
+      VmaAllocation allocation;
+      const auto res = vmaCreateBuffer(gs().vma_allocator, &vk_create_info, &alloc_create_info, &buffer, &allocation, nullptr);
+      if (res != VK_SUCCESS) {
+         return std::unexpected(map_vulkan_result(res));
+      }
+      *out_it = std::bit_cast<ren::Buffer>(buffer);
+      m_vma_allocations[out_it->address] = allocation;
+      ++out_it;
+   }
+
+   return ren::OK;
+}
+
+render_core::EmptyResult Device::destroy_buffers(const std::span<const render_core::Buffer> buffers)
+{
+   for (const auto buffer : buffers) {
+      const VkBuffer vk_buffer = std::bit_cast<VkBuffer>(buffer);
+      const auto alloc = m_vma_allocations[buffer.address];
+      vmaDestroyBuffer(gs().vma_allocator, vk_buffer, alloc);
+      m_vma_allocations.erase(buffer.address);
+   }
+
+   return ren::OK;
 }
 
 ren::Result<ren::JobHandle> Device::compile_job(ren::CommandList& /*list*/)
 {
    return std::unexpected(ren::Status::Unsupported);
+}
+
+VkDevice Device::logical() const
+{
+   return m_device;
+}
+
+VkPhysicalDevice Device::physical() const
+{
+   return m_physical_device;
 }
 
 }// namespace triglav::vulkan_backend

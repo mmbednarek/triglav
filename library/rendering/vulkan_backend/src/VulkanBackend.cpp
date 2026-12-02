@@ -1,8 +1,9 @@
 #include "VulkanBackend.hpp"
 
-#include "Allocator.hpp"
+#include "Device.hpp"
 #include "DispatchTable.hpp"
 #include "GlobalState.hpp"
+#include "HostAllocator.hpp"
 #include "Util.hpp"
 
 #include "triglav/Int.hpp"
@@ -59,13 +60,13 @@ constexpr std::array<const char*, 0> VULKAN_INSTANCE_LAYERS{};
 
 render_core::EmptyResult initialize_instance(const desktop::IDisplay* display)
 {
-   const auto* project_meta = project::ProjectManager::the().active_project_metadata();
+   const auto* project_meta = project::ProjectManager::the().project_metadata(project::this_project());
    const auto* engine_meta = project::ProjectManager::the().project_metadata(project::engine_project());
 
    VkApplicationInfo app_info{VK_STRUCTURE_TYPE_APPLICATION_INFO};
-   app_info.pApplicationName = project_meta->identifier.c_str();
+   app_info.pApplicationName = project_meta->name.c_str();
    app_info.applicationVersion = parse_version(project_meta->version);
-   app_info.pEngineName = engine_meta->identifier.c_str();
+   app_info.pEngineName = engine_meta->name.c_str();
    app_info.engineVersion = parse_version(engine_meta->version);
    app_info.apiVersion = VK_API_VERSION_1_4;
 
@@ -94,7 +95,7 @@ render_core::EmptyResult initialize_instance(const desktop::IDisplay* display)
    if (const VkResult res = vk().create_instance(&instance_info, alloc_cbs(), &gs().instance); res != VK_SUCCESS)
       return std::unexpected(map_vulkan_result(res));
 
-   return {};
+   return render_core::OK;
 }
 
 void destroy_instance()
@@ -141,10 +142,10 @@ VKAPI_ATTR VkBool32 VKAPI_CALL validation_layers_callback(const VkDebugUtilsMess
 render_core::EmptyResult initialize_debug_messenger()
 {
    if (io::CommandLine::the().is_enabled("disableValidation"_name)) {
-      return {};
+      return render_core::OK;
    }
    if (vk().create_debug_utils_messenger_ext == nullptr)
-      return {};
+      return render_core::OK;
 
    VkDebugUtilsMessengerCreateInfoEXT debug_messenger_info{};
    debug_messenger_info.sType = VK_STRUCTURE_TYPE_DEBUG_UTILS_MESSENGER_CREATE_INFO_EXT;
@@ -161,7 +162,7 @@ render_core::EmptyResult initialize_debug_messenger()
       return std::unexpected(map_vulkan_result(res));
    }
 
-   return {};
+   return render_core::OK;
 }
 
 void destroy_debug_messenger()
@@ -240,7 +241,7 @@ render_core::EmptyResult find_present_queue(desktop::IDisplay& display, VkPhysic
    }
 
    vk().destroy_surface_khr(gs().instance, vk_surface, alloc_cbs());
-   return {};
+   return render_core::OK;
 }
 
 render_core::EmptyResult initialize_device(desktop::IDisplay* display)
@@ -357,13 +358,14 @@ render_core::EmptyResult initialize_device(desktop::IDisplay* display)
    device_info.enabledExtensionCount = static_cast<u32>(vulkan_device_extensions.size());
    device_info.ppEnabledExtensionNames = vulkan_device_extensions.data();
 
-   if (const auto res = vk().create_device(*picked_device, &device_info, alloc_cbs(), &gs().device); res != VK_SUCCESS) {
+   VkDevice device;
+   if (const auto res = vk().create_device(*picked_device, &device_info, alloc_cbs(), &device); res != VK_SUCCESS) {
       return std::unexpected(map_vulkan_result(res));
    }
 
-   gs().physical_device = *picked_device;
+   gs().device = std::make_unique<Device>(*picked_device, device);
 
-   return {};
+   return render_core::OK;
 }
 
 void destroy_device()
@@ -371,45 +373,43 @@ void destroy_device()
    if (gs().device == nullptr)
       return;
 
-   vk().destroy_device(gs().device, alloc_cbs());
-   gs().device = nullptr;
-   gs().physical_device = nullptr;
+   gs().device.reset();
 }
 
 render_core::EmptyResult intialize_vma_allocator()
 {
-   gs().vma_vulkan_funcions.vkGetInstanceProcAddr = vk().get_instance_proc_addr;
-   gs().vma_vulkan_funcions.vkGetDeviceProcAddr = vk().get_device_proc_addr;
-   gs().vma_vulkan_funcions.vkGetPhysicalDeviceProperties = vk().get_physical_device_properties;
-   gs().vma_vulkan_funcions.vkGetPhysicalDeviceMemoryProperties = vk().get_physical_device_memory_properties;
-   gs().vma_vulkan_funcions.vkAllocateMemory = vk().allocate_memory;
-   gs().vma_vulkan_funcions.vkFreeMemory = vk().free_memory;
-   gs().vma_vulkan_funcions.vkMapMemory = vk().map_memory;
-   gs().vma_vulkan_funcions.vkUnmapMemory = vk().unmap_memory;
-   gs().vma_vulkan_funcions.vkFlushMappedMemoryRanges = vk().flush_mapped_memory_ranges;
-   gs().vma_vulkan_funcions.vkInvalidateMappedMemoryRanges = vk().invalidate_mapped_memory_ranges;
-   gs().vma_vulkan_funcions.vkBindBufferMemory = vk().bind_buffer_memory;
-   gs().vma_vulkan_funcions.vkBindImageMemory = vk().bind_image_memory;
-   gs().vma_vulkan_funcions.vkGetBufferMemoryRequirements = vk().get_buffer_memory_requirements;
-   gs().vma_vulkan_funcions.vkGetImageMemoryRequirements = vk().get_image_memory_requirements;
-   gs().vma_vulkan_funcions.vkCreateBuffer = vk().create_buffer;
-   gs().vma_vulkan_funcions.vkDestroyBuffer = vk().destroy_buffer;
-   gs().vma_vulkan_funcions.vkCreateImage = vk().create_image;
-   gs().vma_vulkan_funcions.vkDestroyImage = vk().destroy_image;
-   gs().vma_vulkan_funcions.vkCmdCopyBuffer = vk().cmd_copy_buffer;
+   gs().vma_vulkan_functions.vkGetInstanceProcAddr = vk().get_instance_proc_addr;
+   gs().vma_vulkan_functions.vkGetDeviceProcAddr = vk().get_device_proc_addr;
+   gs().vma_vulkan_functions.vkGetPhysicalDeviceProperties = vk().get_physical_device_properties;
+   gs().vma_vulkan_functions.vkGetPhysicalDeviceMemoryProperties = vk().get_physical_device_memory_properties;
+   gs().vma_vulkan_functions.vkAllocateMemory = vk().allocate_memory;
+   gs().vma_vulkan_functions.vkFreeMemory = vk().free_memory;
+   gs().vma_vulkan_functions.vkMapMemory = vk().map_memory;
+   gs().vma_vulkan_functions.vkUnmapMemory = vk().unmap_memory;
+   gs().vma_vulkan_functions.vkFlushMappedMemoryRanges = vk().flush_mapped_memory_ranges;
+   gs().vma_vulkan_functions.vkInvalidateMappedMemoryRanges = vk().invalidate_mapped_memory_ranges;
+   gs().vma_vulkan_functions.vkBindBufferMemory = vk().bind_buffer_memory;
+   gs().vma_vulkan_functions.vkBindImageMemory = vk().bind_image_memory;
+   gs().vma_vulkan_functions.vkGetBufferMemoryRequirements = vk().get_buffer_memory_requirements;
+   gs().vma_vulkan_functions.vkGetImageMemoryRequirements = vk().get_image_memory_requirements;
+   gs().vma_vulkan_functions.vkCreateBuffer = vk().create_buffer;
+   gs().vma_vulkan_functions.vkDestroyBuffer = vk().destroy_buffer;
+   gs().vma_vulkan_functions.vkCreateImage = vk().create_image;
+   gs().vma_vulkan_functions.vkDestroyImage = vk().destroy_image;
+   gs().vma_vulkan_functions.vkCmdCopyBuffer = vk().cmd_copy_buffer;
 
    VmaAllocatorCreateInfo allocator_info{};
-   allocator_info.physicalDevice = gs().physical_device;
-   allocator_info.device = gs().device;
+   allocator_info.physicalDevice = gs().device->physical();
+   allocator_info.device = gs().device->logical();
    allocator_info.pAllocationCallbacks = alloc_cbs();
-   allocator_info.pVulkanFunctions = &gs().vma_vulkan_funcions;
+   allocator_info.pVulkanFunctions = &gs().vma_vulkan_functions;
    allocator_info.instance = gs().instance;
    allocator_info.vulkanApiVersion = VK_API_VERSION_1_4;
 
    if (const auto res = vmaCreateAllocator(&allocator_info, &gs().vma_allocator); res != VK_SUCCESS)
       return std::unexpected(map_vulkan_result(res));
 
-   return {};
+   return render_core::OK;
 }
 
 void destroy_vma_allocator()
@@ -469,7 +469,12 @@ render_core::EmptyResult initialize_backend(desktop::IDisplay* display)
       return res;
    }
 
-   return {};
+   return render_core::OK;
+}
+
+render_core::IDevice& get_device()
+{
+   return *gs().device;
 }
 
 void destroy_backend()

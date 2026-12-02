@@ -30,8 +30,23 @@ int triglav_main(InputArgs& args, IDisplay& display)
    // Initialize logger
    triglav::LogManager::the().register_listener<triglav::io::StreamLogger>(triglav::io::stdout_writer());
 
-   const auto res = triglav::vulkan_backend::initialize_backend(&display);
-   if (!res.has_value())
+   if (const auto res = triglav::vulkan_backend::initialize_backend(&display); !res.has_value())
+      return EXIT_FAILURE;
+
+   auto& device = triglav::vulkan_backend::get_device();
+
+   std::array<triglav::render_core::BufferCreateInfo, 1> buffer_infos{
+      triglav::render_core::BufferCreateInfo{
+         .buffer_size = 1024,
+         .usage = triglav::render_core::BufferUsage::UnorderedAccess | triglav::render_core::BufferUsage::TransferDst,
+      },
+   };
+   std::array<triglav::render_core::Buffer, 1> buffers;
+
+   if (const auto res = device.create_buffers(buffer_infos, buffers); !res.has_value())
+      return EXIT_FAILURE;
+
+   if (const auto res = device.destroy_buffers(buffers); !res.has_value())
       return EXIT_FAILURE;
 
    testing::InitGoogleTest(&args.arg_count, const_cast<char**>(args.args));

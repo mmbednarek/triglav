@@ -1,0 +1,9 @@
+{
+  "name": "Triglav Vulkan Backend Test",
+  "identifier": "triglav_vulkan_backend_test",
+  "type": "Test",
+  "version": "0.0.1",
+  "engine": "triglav",
+  "resource_mapping": [],
+  "import_settings": {}
+}

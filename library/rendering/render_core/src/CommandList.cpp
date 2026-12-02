@@ -4,9 +4,9 @@ namespace triglav::render_core {
 
 CommandList::CommandList() :
     m_allocator(4096 * 8),
-    m_root(nullptr),
+    m_head(nullptr),
     m_tail(nullptr),
-    m_next_ptr(&m_root)
+    m_next_ptr(&m_head)
 {
 }
 

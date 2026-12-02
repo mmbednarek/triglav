@@ -17,6 +17,11 @@ void JobBuilder::bind_texture(const Name shader_property, const Name texture, co
    m_list.append_command<detail::cmd::BindTexture>({shader_property, texture, m_active_shader_stages, resource_access});
 }
 
+void JobBuilder::bind_vertex_layout(const VertexLayout& layout)
+{
+   m_list.append_command<detail::cmd::BindVertexLayout>({layout});
+}
+
 void JobBuilder::dispatch(const Vector3i dimensions)
 {
    m_list.append_command<detail::cmd::Dispatch>({dimensions});

@@ -281,10 +281,12 @@ enum class BufferUsage
    Indirect = (1 << 10),
 };
 
+TRIGLAV_DECL_FLAGS(BufferUsage)
+
 struct BufferCreateInfo
 {
    mem_size buffer_size;
-   BufferUsage usage;
+   BufferUsageFlags usage;
 };
 
 struct Buffer

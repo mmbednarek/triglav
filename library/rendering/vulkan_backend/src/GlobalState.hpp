@@ -21,17 +21,12 @@ struct GlobalState
    os::LibraryHandle vulkan_handle;
    VkInstance instance;
    VkDebugUtilsMessengerEXT debug_messenger;
-   VkPhysicalDevice physical_device;
    desktop::VulkanProcedures desktop_procs;
-   VkDevice device;
-   VmaVulkanFunctions vma_vulkan_funcions;
+   std::unique_ptr<Device> device;
+   VmaVulkanFunctions vma_vulkan_functions;
    VmaAllocator vma_allocator;
 
    u32 present_queue_index = INVALID_QUEUE_ID;
-
-   // std::unique_ptr<Device> device;
-
-   static GlobalState& the();
 };
 
 GlobalState& gs();

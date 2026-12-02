@@ -2,15 +2,10 @@
 
 namespace triglav::vulkan_backend {
 
-GlobalState& GlobalState::the()
+GlobalState& gs()
 {
    static GlobalState state;
    return state;
-}
-
-GlobalState& gs()
-{
-   return GlobalState::the();
 }
 
 }// namespace triglav::vulkan_backend

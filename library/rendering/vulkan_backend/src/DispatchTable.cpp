@@ -26,7 +26,7 @@ bool init_dt()
    const auto handle = os::load_library(VULKAN_LIBRARY_NAME);
    if (handle == nullptr)
       return false;
-   GlobalState::the().vulkan_handle = handle;
+   gs().vulkan_handle = handle;
 
    auto& dt = access_dt();
 
@@ -53,7 +53,7 @@ bool init_device_dt()
 {
    auto& dt = access_dt();
 #define TG_PROC(vulkan_name, name) \
-   dt.name = reinterpret_cast<TG_CONCAT(PFN_, vulkan_name)>(dt.get_device_proc_addr(gs().device, TG_STRING(vulkan_name)));
+   dt.name = reinterpret_cast<TG_CONCAT(PFN_, vulkan_name)>(dt.get_device_proc_addr(gs().device->logical(), TG_STRING(vulkan_name)));
    TG_VULKAN_DEVICE_PROCS
 #undef TG_PROC
 
@@ -70,8 +70,8 @@ void clear_dt()
    TG_VULKAN_DEVICE_PROCS
 #undef TG_PROC
 
-   if (GlobalState::the().vulkan_handle != nullptr) {
-      os::close_library(GlobalState::the().vulkan_handle);
+   if (gs().vulkan_handle != nullptr) {
+      os::close_library(gs().vulkan_handle);
    }
 }
 

@@ -103,4 +103,69 @@ VkFormat map_format(render_core::Format format)
    }
 }
 
+VkImageUsageFlags map_texture_usage_flags(const render_core::TextureUsageFlags usage_flags)
+{
+   using enum render_core::TextureUsage;
+
+   VkImageUsageFlags result{};
+
+   if (usage_flags & TransferSrc)
+      result |= VK_IMAGE_USAGE_TRANSFER_SRC_BIT;
+
+   if (usage_flags & TransferDst)
+      result |= VK_IMAGE_USAGE_TRANSFER_DST_BIT;
+
+   if (usage_flags & Sampled)
+      result |= VK_IMAGE_USAGE_SAMPLED_BIT;
+
+   if (usage_flags & RenderTarget)
+      result |= VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
+
+   if (usage_flags & DepthTarget)
+      result |= VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT;
+
+   if (usage_flags & Transient)
+      result |= VK_IMAGE_USAGE_TRANSIENT_ATTACHMENT_BIT;
+
+   if (usage_flags & Storage)
+      result |= VK_IMAGE_USAGE_STORAGE_BIT;
+
+   return result;
+}
+
+VkBufferUsageFlags map_buffer_usage_flags(const render_core::BufferUsageFlags usage_flags)
+{
+   using enum render_core::BufferUsage;
+   VkBufferUsageFlags result{};
+
+   if (usage_flags & TransferSrc)
+      result |= VK_BUFFER_USAGE_TRANSFER_SRC_BIT;
+
+   if (usage_flags & TransferDst)
+      result |= VK_BUFFER_USAGE_TRANSFER_DST_BIT;
+
+   if (usage_flags & ConstantBuffer)
+      result |= VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT;
+
+   if (usage_flags & VertexBuffer)
+      result |= VK_BUFFER_USAGE_VERTEX_BUFFER_BIT;
+
+   if (usage_flags & IndexBuffer)
+      result |= VK_BUFFER_USAGE_INDEX_BUFFER_BIT;
+
+   if (usage_flags & UnorderedAccess)
+      result |= VK_BUFFER_USAGE_STORAGE_BUFFER_BIT;
+
+   if (usage_flags & AccelerationStructure || usage_flags & AccelerationStructureRead)
+      result |= VK_BUFFER_USAGE_ACCELERATION_STRUCTURE_STORAGE_BIT_KHR;
+
+   if (usage_flags & ShaderBindingTable)
+      result |= VK_BUFFER_USAGE_SHADER_BINDING_TABLE_BIT_KHR;
+
+   if (usage_flags & Indirect)
+      result |= VK_BUFFER_USAGE_INDIRECT_BUFFER_BIT;
+
+   return result;
+}
+
 }// namespace triglav::vulkan_backend
