@@ -8,4 +8,9 @@ GlobalState& GlobalState::the()
    return state;
 }
 
+GlobalState& gs()
+{
+   return GlobalState::the();
+}
+
 }// namespace triglav::vulkan_backend

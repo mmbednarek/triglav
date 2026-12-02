@@ -5,7 +5,7 @@
 
 namespace triglav::vulkan_backend {
 
-render_core::EmptyResult initialize_vulkan_backend(const desktop::IDisplay* display);
-void destroy_vulkan_backend();
+render_core::EmptyResult initialize_backend(desktop::IDisplay* display);
+void destroy_backend();
 
 }// namespace triglav::vulkan_backend

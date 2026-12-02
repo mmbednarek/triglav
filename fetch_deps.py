@@ -41,6 +41,14 @@ DEPENDENCIES: list[Dependency] = [
         },
         strip_top_level_dir=True,
     ),
+    Dependency(
+        name="vulkan_memory_allocator",
+        version="v3.5.0",
+        urls_by_platform={
+            "*": "https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator/archive/refs/tags/v3.5.0.zip",
+        },
+        strip_top_level_dir=True,
+    ),
 ]
 
 

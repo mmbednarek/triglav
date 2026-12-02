@@ -199,14 +199,20 @@ enum class Status
 {
    Success,
    NoSystemModule,
-   OutOfVRAM,
-   OutOfMemory,
+   NoSupportedDevice,
+   BrokenDisplay,
+   OutOfDeviceMemory,
+   OutOfHostMemory,
+   InvalidArgument,
+   Unsupported,
 };
 
 template<typename T>
 using Result = std::expected<T, Status>;
 
 using EmptyResult = Result<std::monostate>;
+
+constexpr EmptyResult OK = EmptyResult{};
 
 enum class ShaderStage
 {
@@ -244,11 +250,13 @@ enum class TextureUsage
    Storage = (1 << 6),
 };
 
+TRIGLAV_DECL_FLAGS(TextureUsage)
+
 struct TextureCreateInfo
 {
    Format format;
-   Vector2i dimensions;
-   TextureUsage usage;
+   Vector2u dimensions;
+   TextureUsageFlags usage;
    int mip_count;
 };
 

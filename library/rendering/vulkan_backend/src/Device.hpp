@@ -1,0 +1,31 @@
+#pragma once
+
+#include "src/GlobalState.hpp"
+#include "triglav/render_core/IDevice.hpp"
+#include "triglav/render_core/RenderCore.hpp"
+
+#include <cstdint>
+#include <map>
+#include <vk_mem_alloc.h>
+#include <vulkan/vulkan.h>
+
+namespace triglav::vulkan_backend {
+
+class Device : public render_core::IDevice
+{
+ public:
+   Device(VkDevice device);
+
+   [[nodiscard]] render_core::EmptyResult create_textures(std::span<const render_core::TextureCreateInfo> create_infos,
+                                                          std::span<render_core::Texture> out_textures) override;
+   [[nodiscard]] render_core::EmptyResult create_buffers(std::span<const render_core::BufferCreateInfo> create_infos,
+                                                         std::span<render_core::Buffer> out_buffers) override;
+   [[nodiscard]] render_core::Result<render_core::JobHandle> compile_job(render_core::CommandList& list) override;
+
+ private:
+   VkDevice m_device;
+
+   std::map<std::uintptr_t, VmaAllocation> m_vma_allocations;
+};
+
+}// namespace triglav::vulkan_backend

@@ -3,6 +3,7 @@
 #include "triglav/BuildInfo.hpp"
 
 #include "GlobalState.hpp"
+#include "vulkan/vulkan_core.h"
 
 namespace triglav::vulkan_backend {
 
@@ -37,12 +38,36 @@ bool init_dt()
    return true;
 }
 
+bool init_instance_dt()
+{
+   auto& dt = access_dt();
+#define TG_PROC(vulkan_name, name) \
+   dt.name = reinterpret_cast<TG_CONCAT(PFN_, vulkan_name)>(dt.get_instance_proc_addr(gs().instance, TG_STRING(vulkan_name)));
+   TG_VULKAN_INSTANCE_PROCS
+#undef TG_PROC
+
+   return true;
+}
+
+bool init_device_dt()
+{
+   auto& dt = access_dt();
+#define TG_PROC(vulkan_name, name) \
+   dt.name = reinterpret_cast<TG_CONCAT(PFN_, vulkan_name)>(dt.get_device_proc_addr(gs().device, TG_STRING(vulkan_name)));
+   TG_VULKAN_DEVICE_PROCS
+#undef TG_PROC
+
+   return true;
+}
+
 void clear_dt()
 {
    auto& dt = access_dt();
 
 #define TG_PROC(vulkan_name, name) dt.name = nullptr;
    TG_VULKAN_GLOBAL_PROCS
+   TG_VULKAN_INSTANCE_PROCS
+   TG_VULKAN_DEVICE_PROCS
 #undef TG_PROC
 
    if (GlobalState::the().vulkan_handle != nullptr) {

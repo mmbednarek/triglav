@@ -30,14 +30,14 @@ int triglav_main(InputArgs& args, IDisplay& display)
    // Initialize logger
    triglav::LogManager::the().register_listener<triglav::io::StreamLogger>(triglav::io::stdout_writer());
 
-   const auto res = triglav::vulkan_backend::initialize_vulkan_backend(&display);
+   const auto res = triglav::vulkan_backend::initialize_backend(&display);
    if (!res.has_value())
       return EXIT_FAILURE;
 
    testing::InitGoogleTest(&args.arg_count, const_cast<char**>(args.args));
    const auto status = RUN_ALL_TESTS();
 
-   triglav::vulkan_backend::destroy_vulkan_backend();
+   triglav::vulkan_backend::destroy_backend();
 
    return status;
 }

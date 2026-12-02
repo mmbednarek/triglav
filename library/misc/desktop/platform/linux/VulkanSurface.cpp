@@ -11,9 +11,44 @@
 
 namespace triglav::desktop {
 
-VkResult create_vulkan_surface(const VkInstance instance, const ISurface* surface_iface, const VkAllocationCallbacks* p_allocator,
-                               VkSurfaceKHR* p_surface)
+struct VulkanProceduresNative
 {
+   PFN_vkCreateWaylandSurfaceKHR create_wayland_surface_khr;
+   PFN_vkCreateXlibSurfaceKHR create_xlib_surface_khr;
+};
+
+static_assert(sizeof(VulkanProceduresNative) == sizeof(VulkanProcedures));
+
+union VulkanProceduresUnion
+{
+   VulkanProcedures generic;
+   VulkanProceduresNative native;
+};
+
+VulkanProcedures get_vulkan_procedures_from_lib(const os::LibraryHandle handle)
+{
+   VulkanProceduresUnion result;
+   result.native.create_wayland_surface_khr =
+      reinterpret_cast<PFN_vkCreateWaylandSurfaceKHR>(os::find_library_symbol(handle, "vkCreateWaylandSurfaceKHR"));
+   result.native.create_xlib_surface_khr =
+      reinterpret_cast<PFN_vkCreateXlibSurfaceKHR>(os::find_library_symbol(handle, "vkCreateXlibSurfaceKHR"));
+   return result.generic;
+}
+
+VulkanProcedures get_vulkan_procedures_from_this_module()
+{
+   VulkanProceduresUnion result;
+   result.native.create_wayland_surface_khr = vkCreateWaylandSurfaceKHR;
+   result.native.create_xlib_surface_khr = vkCreateXlibSurfaceKHR;
+   return result.generic;
+}
+
+VkResult create_vulkan_surface(const VulkanProcedures& procs, const VkInstance instance, const ISurface* surface_iface,
+                               const VkAllocationCallbacks* p_allocator, VkSurfaceKHR* p_surface)
+{
+   VulkanProceduresUnion uprocs;
+   uprocs.generic = procs;
+
    auto* wayland_surface = dynamic_cast<const wayland::Surface*>(surface_iface);
    if (wayland_surface != nullptr) {
       VkWaylandSurfaceCreateInfoKHR info{};
@@ -22,7 +57,7 @@ VkResult create_vulkan_surface(const VkInstance instance, const ISurface* surfac
       info.flags = 0;
       info.display = wayland_surface->display().display();
       info.surface = wayland_surface->surface();
-      return vkCreateWaylandSurfaceKHR(instance, &info, p_allocator, p_surface);
+      return uprocs.native.create_wayland_surface_khr(instance, &info, p_allocator, p_surface);
    }
 
    auto* x11_surface = dynamic_cast<const x11::Surface*>(surface_iface);
@@ -32,7 +67,7 @@ VkResult create_vulkan_surface(const VkInstance instance, const ISurface* surfac
    info.flags = 0;
    info.dpy = x11_surface->display().x11_display();
    info.window = x11_surface->window();
-   return vkCreateXlibSurfaceKHR(instance, &info, p_allocator, p_surface);
+   return uprocs.native.create_xlib_surface_khr(instance, &info, p_allocator, p_surface);
 }
 
 const char* vulkan_extension_name(const IDisplay* display)

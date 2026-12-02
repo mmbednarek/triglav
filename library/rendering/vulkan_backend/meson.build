@@ -3,19 +3,22 @@ vulkan_backend_sources = files([
         'include/triglav/vulkan_backend/VulkanBackend.hpp',
         'src/Allocator.cpp',
         'src/Allocator.hpp',
+        'src/Device.cpp',
+        'src/Device.hpp',
         'src/DispatchTable.cpp',
         'src/DispatchTable.hpp',
         'src/GlobalState.cpp',
         'src/GlobalState.hpp',
         'src/Util.hpp',
         'src/Util.cpp',
+        'src/VmaImpl.cpp',
         'src/VulkanBackend.cpp',
 # !END
                              ])
 
 vulkan_backend_lib = static_library('vulkan_backend',
                                   sources : vulkan_backend_sources,
-                                  dependencies : [tp_vulkan_headers, desktop, core, threading, io, tg_ktx, json_util, meta, render_core, project, os],
+                                  dependencies : [tp_vulkan_headers, tp_vulkan_memory_allocator, desktop, core, threading, io, tg_ktx, json_util, meta, render_core, project, os],
                                   include_directories : ['include/triglav/vulkan_backend'],
 )
 

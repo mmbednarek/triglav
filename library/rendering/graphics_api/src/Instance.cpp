@@ -1,6 +1,7 @@
 #include "Instance.hpp"
 
 #include "triglav/String.hpp"
+#include "triglav/desktop/VulkanSurface.hpp"
 #include "triglav/io/CommandLine.hpp"
 #include "triglav/io/DynamicWriter.hpp"
 #include "triglav/json_util/JsonUtil.hpp"
@@ -8,6 +9,7 @@
 #include "triglav/meta/Meta.hpp"
 
 #include "vulkan/Util.hpp"
+#include <vulkan/vulkan_core.h>
 
 #define TG_ENABLE_SYNC_VALIDATION 0
 
@@ -324,10 +326,15 @@ Instance::Instance(vulkan::Instance&& instance) :
 
 Result<Surface> Instance::create_surface(const desktop::ISurface& surface) const
 {
-   vulkan::SurfaceKHR vulkan_surface(*m_instance);
-   if (const auto res = vulkan_surface.construct(&surface); res != VK_SUCCESS)
+   auto procs = desktop::get_vulkan_procedures_from_this_module();
+
+   VkSurfaceKHR vulkan_surface_raw = {};
+   VkResult result = desktop::create_vulkan_surface(procs, *m_instance, &surface, nullptr, &vulkan_surface_raw);
+   if (result != VK_SUCCESS)
       return std::unexpected(Status::UnsupportedDevice);
 
+   vulkan::SurfaceKHR vulkan_surface(*m_instance);
+   vulkan_surface.take_ownership(vulkan_surface_raw);
    return Surface{std::move(vulkan_surface)};
 }
 
