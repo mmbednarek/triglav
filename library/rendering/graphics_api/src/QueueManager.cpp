@@ -168,12 +168,12 @@ u32 QueueManager::QueueGroup::index() const
 const vulkan::CommandPool& QueueManager::QueueGroup::command_pool() const
 {
    // Retrieve the pool assigned for this thread.
-   return m_command_pools[threading::this_thread_id()];
+   return m_command_pools[this_thread_id()];
 }
 
 std::pair<QueueManager::SafeQueue&, ktx::VulkanDeviceInfo&> QueueManager::QueueGroup::ktx_device_info()
 {
-   return {m_queues[0], m_ktxDeviceInfos[threading::this_thread_id()]};
+   return {m_queues[0], m_ktxDeviceInfos[this_thread_id()]};
 }
 
 QueueManager::QueueGroup& QueueManager::queue_group(const WorkTypeFlags type)

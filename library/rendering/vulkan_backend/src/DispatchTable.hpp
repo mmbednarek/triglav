@@ -39,7 +39,10 @@
    TG_PROC(vkDestroyBuffer, destroy_buffer)                                 \
    TG_PROC(vkCreateImage, create_image)                                     \
    TG_PROC(vkDestroyImage, destroy_image)                                   \
-   TG_PROC(vkCmdCopyBuffer, cmd_copy_buffer)
+   TG_PROC(vkCmdCopyBuffer, cmd_copy_buffer)                                \
+   TG_PROC(vkCreateCommandPool, create_command_pool)                        \
+   TG_PROC(vkDestroyCommandPool, destroy_command_pool)                      \
+   TG_PROC(vkGetDeviceQueue, get_device_queue)
 
 
 namespace triglav::vulkan_backend {

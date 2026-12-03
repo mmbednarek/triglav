@@ -1,5 +1,6 @@
 #include "triglav/Awaiter.hpp"
 #include "triglav/Format.hpp"
+#include "triglav/Threading.hpp"
 #include "triglav/desktop/Entrypoint.hpp"
 #include "triglav/desktop/IDisplay.hpp"
 #include "triglav/desktop_ui/Button.hpp"
@@ -143,7 +144,7 @@ int triglav_main(InputArgs& args, IDisplay& display)
    CommandLine::the().parse(args.arg_count, args.args);
 
    // Assign ID to the main thread
-   triglav::threading::set_thread_id(triglav::threading::g_main_thread);
+   triglav::set_thread_id(triglav::MAIN_THREAD_ID);
 
    // Initialize global thread pool
    const auto thread_count = CommandLine::the().arg_int("threadCount"_name).value_or(8);

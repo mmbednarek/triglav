@@ -30,17 +30,17 @@ StreamLogger::StreamLogger(IConsoleWriter& writer) :
 {
 }
 
-void StreamLogger::on_log(const LogLevel level, const std::chrono::time_point<std::chrono::system_clock> tp, const StringView category,
-                          const StringView log)
+void StreamLogger::on_log(const LogLevel level, const std::chrono::time_point<std::chrono::system_clock> tp, const ThreadID thread_id,
+                          const StringView category, const StringView log)
 {
    if (m_should_output_color) {
-      std::format_to(m_iterator, "[{:%Y-%m-%d %H:%M:%OS}] [{}{}\033[0m] \033[33m{}\033[0m: {}\n", tp,
+      std::format_to(m_iterator, "[{:%Y-%m-%d %H:%M:%OS}] [T{:02}] [{}{}\033[0m] \033[33m{}\033[0m: {}\n", tp, thread_id,
                      log_level_color_escape(level).to_std(), log_level_to_string(level).to_std(), category.to_std(), log.to_std());
       return;
    }
 
-   std::format_to(m_iterator, "[{:%Y-%m-%d %H:%M:%OS}] [{}] {}: {}\n", tp, log_level_to_string(level).to_std(), category.to_std(),
-                  log.to_std());
+   std::format_to(m_iterator, "[{:%Y-%m-%d %H:%M:%OS}] [T{:02}] [{}] {}: {}\n", tp, thread_id, log_level_to_string(level).to_std(),
+                  category.to_std(), log.to_std());
 }
 
 }// namespace triglav::io

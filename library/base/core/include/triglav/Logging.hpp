@@ -2,6 +2,7 @@
 
 #include "Int.hpp"
 #include "String.hpp"
+#include "Threading.hpp"
 
 #include <chrono>
 #include <format>
@@ -30,6 +31,7 @@ struct LogHeader
 {
    LogLevel level;
    std::chrono::time_point<std::chrono::system_clock> timestamp;
+   ThreadID thread_id;
    u32 category_size{};
    u32 log_size{};
 };
@@ -39,7 +41,8 @@ class ILogListener
  public:
    virtual ~ILogListener() = default;
 
-   virtual void on_log(LogLevel level, std::chrono::time_point<std::chrono::system_clock> tp, StringView category, StringView log) = 0;
+   virtual void on_log(LogLevel level, std::chrono::time_point<std::chrono::system_clock> tp, ThreadID thread_id, StringView category,
+                       StringView log) = 0;
 };
 
 class LogManager
@@ -112,6 +115,7 @@ void log_message(const LogLevel level, const StringView category, std::format_st
    LogHeader header;
    header.level = level;
    header.timestamp = std::chrono::system_clock::now();
+   header.thread_id = this_thread_id();
    header.category_size = static_cast<u32>(category.size());
 
    LogManager::the().write_formatted(header, category.data(), fmt, std::forward<TArgs>(args)...);

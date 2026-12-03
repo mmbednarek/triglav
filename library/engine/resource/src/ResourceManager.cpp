@@ -127,8 +127,7 @@ void ResourceManager::load_next_stage()
 
 void ResourceManager::load_asset_internal(const ResourceName asset_name, const io::Path& path)
 {
-   log_info("[THREAD: {}] Loading asset {}", threading::this_thread_id(),
-            m_name_registry.lookup_resource_name(asset_name).value_or("UNKNOWN"));
+   log_info("Loading asset {}", m_name_registry.lookup_resource_name(asset_name).value_or("UNKNOWN"));
 
    this->event_OnStartedLoadingAsset.publish(asset_name);
 
@@ -169,12 +168,10 @@ void ResourceManager::on_finished_loading_resource(ResourceName resource_name, c
    }
 
    if (skipped == false) {
-      log_info("[THREAD: {}] [{}/{}] Successfully loaded {}", threading::this_thread_id(), m_load_context->total_loaded_assets(),
-               m_load_context->total_assets(), m_name_registry.lookup_resource_name(resource_name).value_or("UNKNOWN"));
+      log_info("[{}/{}] Successfully loaded {}", m_load_context->total_loaded_assets(), m_load_context->total_assets(),
+               m_name_registry.lookup_resource_name(resource_name).value_or("UNKNOWN"));
       this->event_OnFinishedLoadingAsset.publish(resource_name, m_load_context->total_loaded_assets(), m_load_context->total_assets());
    }
-
-   flush_logs();
 
    const auto result = m_load_context->finish_loading_asset();
 

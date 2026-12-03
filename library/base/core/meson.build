@@ -23,6 +23,7 @@ core_sources = files([
                          'include/triglav/ResourceType.hpp',
                          'include/triglav/String.hpp',
                          'include/triglav/Template.hpp',
+                         'include/triglav/Threading.hpp',
                          'include/triglav/TypeMacroList.hpp',
                          'include/triglav/UpdateList.hpp',
                          'include/triglav/Utf8.hpp',
@@ -33,7 +34,8 @@ core_sources = files([
                          'src/Math.cpp',
                          'src/NameResolution.cpp',
                          'src/ResourcePathMap.cpp',
-                         'src/String.cpp'
+                         'src/String.cpp',
+                         'src/Threading.cpp',
                      ])
 
 core_incl = include_directories(['include', 'include/triglav'])

@@ -276,12 +276,25 @@ render_core::EmptyResult initialize_device(desktop::IDisplay* display)
    device_queue_create_infos.resize(queue_families.size());
 
    u32 max_queues = 0;
+   u32 queue_index = 0;
    for (const auto& info : queue_families) {
       const auto queue_count = info.queueCount;
       if (queue_count > max_queues) {
          max_queues = queue_count;
       }
+      if (info.queueFlags & VK_QUEUE_GRAPHICS_BIT) {
+         gs().graphics_queue_index = queue_index;
+      }
+      if (info.queueFlags & VK_QUEUE_TRANSFER_BIT) {
+         if (gs().transfer_queue_index == INVALID_QUEUE_ID || !(info.queueFlags & VK_QUEUE_GRAPHICS_BIT)) {
+            gs().transfer_queue_index = queue_index;
+         }
+      }
+      ++queue_index;
    }
+
+   if (gs().graphics_queue_index == INVALID_QUEUE_ID || gs().transfer_queue_index == INVALID_QUEUE_ID)
+      return std::unexpected(render_core::Status::Unsupported);
 
    std::vector<float> queue_priorities{};
    queue_priorities.resize(max_queues);

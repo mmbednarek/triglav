@@ -1,14 +1,16 @@
 vulkan_backend_sources = files([
 # !GENERATED
         'include/triglav/vulkan_backend/VulkanBackend.hpp',
-        'src/HostAllocator.cpp',
-        'src/HostAllocator.hpp',
         'src/Device.cpp',
         'src/Device.hpp',
         'src/DispatchTable.cpp',
         'src/DispatchTable.hpp',
         'src/GlobalState.cpp',
         'src/GlobalState.hpp',
+        'src/HostAllocator.cpp',
+        'src/HostAllocator.hpp',
+        'src/QueueManager.hpp',
+        'src/QueueManager.cpp',
         'src/Util.hpp',
         'src/Util.cpp',
         'src/VmaImpl.cpp',

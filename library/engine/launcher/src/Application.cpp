@@ -21,7 +21,7 @@ Application::Application(const desktop::InputArgs& args, desktop::IDisplay& disp
    io::CommandLine::the().parse(args.arg_count, args.args);
 
    // Assign ID to the main thread
-   threading::set_thread_id(threading::g_main_thread);
+   set_thread_id(MAIN_THREAD_ID);
 
    // Initialize global thread pool
    const auto thread_count = io::CommandLine::the().arg_int("threadCount"_name).value_or(8);

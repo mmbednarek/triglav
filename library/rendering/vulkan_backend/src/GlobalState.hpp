@@ -27,6 +27,8 @@ struct GlobalState
    VmaAllocator vma_allocator;
 
    u32 present_queue_index = INVALID_QUEUE_ID;
+   u32 graphics_queue_index = INVALID_QUEUE_ID;
+   u32 transfer_queue_index = INVALID_QUEUE_ID;
 };
 
 GlobalState& gs();

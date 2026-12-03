@@ -2,6 +2,8 @@
 
 #include "SafeAccess.hpp"
 
+#include "triglav/Threading.hpp"
+
 #include <algorithm>
 
 namespace triglav::threading {
@@ -10,7 +12,7 @@ void ThreadPool::initialize(const u32 count)
 {
    m_threads.reserve(count);
    std::generate_n(std::back_inserter(m_threads), count,
-                   [this, i = g_worker_thread_beg]() mutable { return std::thread(&ThreadPool::thread_entrypoint, this, i++); });
+                   [this, i = FIRST_WORKER_THREAD_ID]() mutable { return std::thread(&ThreadPool::thread_entrypoint, this, i++); });
 }
 
 void ThreadPool::issue_job(Job&& job)

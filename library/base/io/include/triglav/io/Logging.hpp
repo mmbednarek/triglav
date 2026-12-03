@@ -11,7 +11,8 @@ class StreamLogger final : public ILogListener
  public:
    explicit StreamLogger(IConsoleWriter& writer);
 
-   void on_log(LogLevel level, std::chrono::time_point<std::chrono::system_clock> tp, StringView category, StringView log) override;
+   void on_log(LogLevel level, std::chrono::time_point<std::chrono::system_clock> tp, ThreadID thread_id, StringView category,
+               StringView log) override;
 
  private:
    WriterIterator<char> m_iterator;

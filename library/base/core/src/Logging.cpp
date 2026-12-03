@@ -68,7 +68,8 @@ void LogManager::flush_internal()
          reinterpret_cast<const char*>(m_buffer.data() + read_offset + sizeof(LogHeader) + sizeof(char) * header->category_size);
 
       for (const auto& listener : m_listeners) {
-         listener->on_log(header->level, header->timestamp, {category_ptr, header->category_size}, {log_ptr, header->log_size});
+         listener->on_log(header->level, header->timestamp, header->thread_id, {category_ptr, header->category_size},
+                          {log_ptr, header->log_size});
       }
 
       read_offset += sizeof(LogHeader) + sizeof(char) * header->category_size + sizeof(char) * header->log_size;
