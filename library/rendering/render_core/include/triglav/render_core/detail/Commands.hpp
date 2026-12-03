@@ -345,6 +345,7 @@ struct ImportTexture
 {
    static constexpr CommandID ID = CommandID::ImportTexture;
    Name tex_name;
+   std::optional<Texture> texture;
 };
 
 struct ExportTexture
@@ -359,6 +360,7 @@ struct ImportBuffer
 {
    static constexpr CommandID ID = CommandID::ImportBuffer;
    Name buffer_name;
+   std::optional<Buffer> buffer;
 };
 
 struct ExportBuffer

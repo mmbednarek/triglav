@@ -4,6 +4,7 @@
 #include "triglav/io/Logging.hpp"
 #include "triglav/project/Name.hpp"
 #include "triglav/project/PathManager.hpp"
+#include "triglav/render_core/JobBuilder.hpp"
 #include "triglav/resource/ResourceManager.hpp"
 #include "triglav/testing_core/GTest.hpp"
 #include "triglav/threading/ThreadPool.hpp"
@@ -35,15 +36,49 @@ int triglav_main(InputArgs& args, IDisplay& display)
 
    auto& device = triglav::vulkan_backend::get_device();
 
-   std::array<triglav::render_core::BufferCreateInfo, 1> buffer_infos{
+   std::array<triglav::render_core::BufferCreateInfo, 2> buffer_infos{
       triglav::render_core::BufferCreateInfo{
          .buffer_size = 1024,
-         .usage = triglav::render_core::BufferUsage::UnorderedAccess | triglav::render_core::BufferUsage::TransferDst,
+         .usage = triglav::render_core::BufferUsage::UnorderedAccess | triglav::render_core::BufferUsage::TransferSrc,
+      },
+      triglav::render_core::BufferCreateInfo{
+         .buffer_size = 1024,
+         .usage = triglav::render_core::BufferUsage::Stage | triglav::render_core::BufferUsage::TransferSrc,
       },
    };
-   std::array<triglav::render_core::Buffer, 1> buffers;
+
+   std::array<triglav::render_core::Buffer, 2> buffers{};
 
    if (const auto res = device.create_buffers(buffer_infos, buffers); !res.has_value())
+      return EXIT_FAILURE;
+
+   auto ptr_res = device.map_buffer(buffers[1]);
+   if (!ptr_res.has_value())
+      return EXIT_FAILURE;
+
+   if (!device.unmap_buffer(buffers[1]).has_value())
+      return EXIT_FAILURE;
+
+   triglav::render_core::JobBuilder builder;
+
+   builder.import_buffer("out_buffer"_name, buffers[0]);
+   builder.import_buffer("staging_buffer"_name, buffers[1]);
+
+   builder.bind_compute_shader("shader/test_shader.cshader"_rc);
+
+   builder.bind_buffer("sb_buffer"_name, "out_buffer"_name);
+
+   builder.dispatch({1, 1, 1});
+
+   builder.copy_buffer("out_buffer"_name, "staging_buffer"_name);
+
+   auto command_list = builder.build();
+   const auto job_res = device.compile_job(command_list);
+   if (!job_res.has_value()) {
+      return EXIT_FAILURE;
+   }
+
+   if (const auto res = device.execute_and_await(*job_res); !res.has_value())
       return EXIT_FAILURE;
 
    if (const auto res = device.destroy_buffers(buffers); !res.has_value())

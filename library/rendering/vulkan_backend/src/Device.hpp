@@ -25,10 +25,15 @@ class Device : public render_core::IDevice
                                                          std::span<render_core::Buffer> out_buffers) override;
    [[nodiscard]] render_core::EmptyResult destroy_buffers(std::span<const render_core::Buffer> buffers) override;
 
+   [[nodiscard]] render_core::Result<void*> map_buffer(render_core::Buffer buffer) override;
+   [[nodiscard]] render_core::EmptyResult unmap_buffer(render_core::Buffer buffer) override;
+
    [[nodiscard]] render_core::Result<render_core::JobHandle> compile_job(render_core::CommandList& list) override;
 
-   VkDevice logical() const;
-   VkPhysicalDevice physical() const;
+   [[nodiscard]] render_core::EmptyResult execute_and_await(render_core::JobHandle job) override;
+
+   [[nodiscard]] VkDevice logical() const;
+   [[nodiscard]] VkPhysicalDevice physical() const;
 
  private:
    VkPhysicalDevice m_physical_device;

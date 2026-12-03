@@ -22,7 +22,7 @@ class QueueFamilyManager
    TG_DELETE_ALL(QueueFamilyManager)
 
    VkQueueSafe& next_queue();
-   VkCommandPool command_pool();
+   [[nodiscard]] VkCommandPool command_pool() const;
 
  private:
    u32 m_queue_family_index;
@@ -35,11 +35,15 @@ class QueueFamilyManager
 class QueueManager
 {
  public:
-   VkQueueSafe& next_graphics_queue();
-   VkQueueSafe& next_transfer_queue();
-   VkQueueSafe& next_present_queue();
+   QueueManager();
 
-   VkCommandPool command_pool(VkQueueFlags queue_flags);
+   [[nodiscard]] VkQueueSafe& next_graphics_queue() const;
+   [[nodiscard]] VkQueueSafe& next_transfer_queue() const;
+   [[nodiscard]] VkQueueSafe& next_present_queue() const;
+
+   [[nodiscard]] VkCommandPool graphics_command_pool() const;
+   [[nodiscard]] VkCommandPool transfer_command_pool() const;
+   [[nodiscard]] VkCommandPool present_command_pool() const;
 
  private:
    std::vector<std::unique_ptr<QueueFamilyManager>> m_queue_families;

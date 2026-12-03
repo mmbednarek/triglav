@@ -18,7 +18,12 @@ class IDevice
    [[nodiscard]] virtual EmptyResult create_buffers(std::span<const BufferCreateInfo> create_infos, std::span<Buffer> out_buffers) = 0;
    [[nodiscard]] virtual EmptyResult destroy_buffers(std::span<const Buffer> buffers) = 0;
 
+   [[nodiscard]] virtual Result<void*> map_buffer(Buffer buffer) = 0;
+   [[nodiscard]] virtual EmptyResult unmap_buffer(Buffer buffer) = 0;
+
+
    [[nodiscard]] virtual Result<JobHandle> compile_job(CommandList& list) = 0;
+   [[nodiscard]] virtual EmptyResult execute_and_await(JobHandle job) = 0;
 };
 
 }// namespace triglav::render_core

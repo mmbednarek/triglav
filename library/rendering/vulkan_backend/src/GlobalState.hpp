@@ -32,5 +32,7 @@ struct GlobalState
 };
 
 GlobalState& gs();
+VkDevice device();
+VkPhysicalDevice phys_device();
 
 }// namespace triglav::vulkan_backend

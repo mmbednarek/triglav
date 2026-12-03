@@ -5,6 +5,8 @@ vulkan_backend_sources = files([
         'src/Device.hpp',
         'src/DispatchTable.cpp',
         'src/DispatchTable.hpp',
+        'src/FinalizePass.cpp',
+        'src/FinalizePass.hpp',
         'src/GlobalState.cpp',
         'src/GlobalState.hpp',
         'src/HostAllocator.cpp',

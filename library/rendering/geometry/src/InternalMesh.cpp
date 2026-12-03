@@ -34,7 +34,7 @@
 #pragma warning(pop)
 #endif
 
-#include <mikktspace/mikktspace.h>
+#include <mikktspace.h>
 #include <unordered_map>
 
 namespace {

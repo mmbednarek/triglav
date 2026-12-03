@@ -34,6 +34,14 @@ DEPENDENCIES: list[Dependency] = [
         strip_top_level_dir=False,
     ),
     Dependency(
+        name="mikktspace",
+        version="1.0.0",
+        urls_by_platform={
+            "*": "https://github.com/mmikk/MikkTSpace/archive/refs/heads/master.zip",
+        },
+        strip_top_level_dir=True,
+    ),
+    Dependency(
         name="vulkan_headers",
         version="v1.4.369",
         urls_by_platform={

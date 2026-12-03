@@ -104,6 +104,12 @@ ren::EmptyResult Device::create_buffers(const std::span<const ren::BufferCreateI
    for (const auto& info : create_infos) {
       buffer_info_to_vulkan(info, vk_create_info);
 
+      if (info.usage & ren::BufferUsage::Stage) {
+         alloc_create_info.flags = VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT;
+      } else {
+         alloc_create_info.flags = {};
+      }
+
       VkBuffer buffer;
       VmaAllocation allocation;
       const auto res = vmaCreateBuffer(gs().vma_allocator, &vk_create_info, &alloc_create_info, &buffer, &allocation, nullptr);
@@ -130,7 +136,27 @@ render_core::EmptyResult Device::destroy_buffers(const std::span<const render_co
    return ren::OK;
 }
 
+render_core::Result<void*> Device::map_buffer(const render_core::Buffer buffer)
+{
+   void* out;
+   const auto result = vmaMapMemory(gs().vma_allocator, m_vma_allocations[buffer.address], &out);
+   if (result != VK_SUCCESS)
+      return std::unexpected(map_vulkan_result(result));
+   return out;
+}
+
+render_core::EmptyResult Device::unmap_buffer(const render_core::Buffer buffer)
+{
+   vmaUnmapMemory(gs().vma_allocator, m_vma_allocations[buffer.address]);
+   return ren::OK;
+}
+
 ren::Result<ren::JobHandle> Device::compile_job(ren::CommandList& /*list*/)
+{
+   return std::unexpected(ren::Status::Unsupported);
+}
+
+render_core::EmptyResult Device::execute_and_await(render_core::JobHandle /*job*/)
 {
    return std::unexpected(ren::Status::Unsupported);
 }
