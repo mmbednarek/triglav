@@ -482,6 +482,8 @@ render_core::EmptyResult initialize_backend(desktop::IDisplay* display)
       return res;
    }
 
+   gs().queue_manager = std::make_unique<QueueManager>();
+
    return render_core::OK;
 }
 
@@ -492,6 +494,7 @@ render_core::IDevice& get_device()
 
 void destroy_backend()
 {
+   gs().queue_manager.reset();
    destroy_vma_allocator();
    destroy_device();
    destroy_debug_messenger();

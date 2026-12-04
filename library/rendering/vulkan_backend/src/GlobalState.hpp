@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Device.hpp"
+#include "QueueManager.hpp"
 
 #include "triglav/Int.hpp"
 #include "triglav/desktop/VulkanSurface.hpp"
@@ -25,6 +26,7 @@ struct GlobalState
    std::unique_ptr<Device> device;
    VmaVulkanFunctions vma_vulkan_functions;
    VmaAllocator vma_allocator;
+   std::unique_ptr<QueueManager> queue_manager;
 
    u32 present_queue_index = INVALID_QUEUE_ID;
    u32 graphics_queue_index = INVALID_QUEUE_ID;

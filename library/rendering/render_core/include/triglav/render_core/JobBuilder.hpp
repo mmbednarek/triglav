@@ -1,6 +1,6 @@
 #pragma once
 
-#include "CommandList.hpp"
+#include "CompilationContext.hpp"
 
 #include "triglav/memory/ArenaAllocator.hpp"
 
@@ -19,10 +19,10 @@ class JobBuilder
    void dispatch(Vector3i dimensions);
    void copy_buffer(Name source_buffer, Name dest_buffer);
 
-   CommandList build();
+   CompilationContext build();
 
  private:
-   CommandList m_list;
+   CompilationContext m_context;
    ShaderStageFlags m_active_shader_stages;
 };
 

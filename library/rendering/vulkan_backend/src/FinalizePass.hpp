@@ -1,6 +1,7 @@
 #pragma once
 
 #include "triglav/render_core/CommandList.hpp"
+#include "triglav/render_core/CompilationContext.hpp"
 #include "triglav/render_core/RenderCore.hpp"
 #include "triglav/render_core/detail/Commands.hpp"
 
@@ -13,7 +14,7 @@ class FinalizePass
  public:
    using RetType = void;
 
-   FinalizePass(render_core::CommandList& command_list, VkCommandBuffer cmd_buffer);
+   FinalizePass(render_core::CompilationContext& context, VkCommandBuffer cmd_buffer);
 
    void visit(render_core::CommandHeader* position, const render_core::detail::cmd::Dispatch& dispatch) const;
    void visit(render_core::CommandHeader* position, const render_core::detail::cmd::CopyBuffer& dispatch) const;
@@ -21,7 +22,9 @@ class FinalizePass
    void run();
 
  private:
-   render_core::CommandList& m_command_list;
+   VkBuffer get_buffer(Name name) const;
+
+   render_core::CompilationContext& m_context;
    VkCommandBuffer m_cmd_buffer;
 };
 

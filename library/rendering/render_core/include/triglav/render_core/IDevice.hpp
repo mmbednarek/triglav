@@ -1,6 +1,6 @@
 #pragma once
 
-#include "CommandList.hpp"
+#include "CompilationContext.hpp"
 #include "RenderCore.hpp"
 
 #include <span>
@@ -22,7 +22,7 @@ class IDevice
    [[nodiscard]] virtual EmptyResult unmap_buffer(Buffer buffer) = 0;
 
 
-   [[nodiscard]] virtual Result<JobHandle> compile_job(CommandList& list) = 0;
+   [[nodiscard]] virtual Result<JobHandle> compile_job(CompilationContext& context) = 0;
    [[nodiscard]] virtual EmptyResult execute_and_await(JobHandle job) = 0;
 };
 

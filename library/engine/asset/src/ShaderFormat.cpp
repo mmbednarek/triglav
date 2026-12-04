@@ -21,11 +21,19 @@ TG_META_CLASS_END
 #define TG_TYPE(ns) ns(triglav, ns(asset, ShaderPropertyType))
 TG_META_ENUM_BEGIN
 TG_META_ENUM_VALUE(Texture2D)
-TG_META_ENUM_VALUE(Sampler2D)
 TG_META_ENUM_VALUE(SamplerState)
 TG_META_ENUM_VALUE(ConstantBuffer)
 TG_META_ENUM_VALUE(StructuredBuffer)
-TG_META_ENUM_VALUE(RWStructuredBuffer)
+TG_META_ENUM_VALUE(AccelerationStructure)
+TG_META_ENUM_VALUE(Unknown)
+TG_META_ENUM_END
+#undef TG_TYPE
+
+#define TG_TYPE(ns) ns(triglav, ns(asset, ShaderPropertyAccess))
+TG_META_ENUM_BEGIN
+TG_META_ENUM_VALUE(Read)
+TG_META_ENUM_VALUE(Write)
+TG_META_ENUM_VALUE(ReadWrite)
 TG_META_ENUM_END
 #undef TG_TYPE
 
@@ -33,6 +41,7 @@ TG_META_ENUM_END
 TG_META_CLASS_BEGIN
 TG_META_PROPERTY(name, triglav::Name)
 TG_META_PROPERTY(type, triglav::asset::ShaderPropertyType)
+TG_META_PROPERTY(access, triglav::asset::ShaderPropertyAccess)
 TG_META_PROPERTY(is_array, bool)
 TG_META_PROPERTY(vulkan_descriptor_set, triglav::u32)
 TG_META_PROPERTY(vulkan_descriptor_binding, triglav::u32)

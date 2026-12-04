@@ -1,5 +1,6 @@
 #pragma once
 
+#include "triglav/EnumFlags.hpp"
 #include "triglav/Int.hpp"
 #include "triglav/Name.hpp"
 #include "triglav/meta/Meta.hpp"
@@ -31,14 +32,22 @@ struct ShaderBlob
 enum class ShaderPropertyType
 {
    Texture2D,
-   RWTexture2D,
-   Sampler2D,
    SamplerState,
    ConstantBuffer,
    StructuredBuffer,
-   RWStructuredBuffer,
    AccelerationStructure,
+   Unknown,
 };
+
+enum class ShaderPropertyAccess
+{
+   None,
+   Read = (1 << 0),
+   Write = (1 << 1),
+   ReadWrite = Read | Write,
+};
+
+TRIGLAV_DECL_FLAGS(ShaderPropertyAccess)
 
 struct ShaderProperty
 {
@@ -46,6 +55,7 @@ struct ShaderProperty
 
    Name name;
    ShaderPropertyType type;
+   ShaderPropertyAccess access;
    bool is_array;
 
    u32 vulkan_descriptor_set;

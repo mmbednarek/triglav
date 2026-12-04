@@ -28,7 +28,7 @@ class Device : public render_core::IDevice
    [[nodiscard]] render_core::Result<void*> map_buffer(render_core::Buffer buffer) override;
    [[nodiscard]] render_core::EmptyResult unmap_buffer(render_core::Buffer buffer) override;
 
-   [[nodiscard]] render_core::Result<render_core::JobHandle> compile_job(render_core::CommandList& list) override;
+   [[nodiscard]] render_core::Result<render_core::JobHandle> compile_job(render_core::CompilationContext& context) override;
 
    [[nodiscard]] render_core::EmptyResult execute_and_await(render_core::JobHandle job) override;
 

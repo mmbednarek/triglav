@@ -35,9 +35,7 @@
    TG_CMD(EndRenderPass)                \
    TG_CMD(BeginDebugLabel)              \
    TG_CMD(EndDebugLabel)                \
-   TG_CMD(ImportTexture)                \
    TG_CMD(ExportTexture)                \
-   TG_CMD(ImportBuffer)                 \
    TG_CMD(ExportBuffer)                 \
    TG_CMD(PushConstant)                 \
    TG_CMD(TraceRays)                    \
@@ -341,26 +339,12 @@ struct IfDisabledCond
 struct EndIfCond
 {};
 
-struct ImportTexture
-{
-   static constexpr CommandID ID = CommandID::ImportTexture;
-   Name tex_name;
-   std::optional<Texture> texture;
-};
-
 struct ExportTexture
 {
    static constexpr CommandID ID = CommandID::ExportTexture;
    Name tex_name;
    graphics_api::PipelineStage pipeline_stage;
    graphics_api::TextureState state;
-};
-
-struct ImportBuffer
-{
-   static constexpr CommandID ID = CommandID::ImportBuffer;
-   Name buffer_name;
-   std::optional<Buffer> buffer;
 };
 
 struct ExportBuffer

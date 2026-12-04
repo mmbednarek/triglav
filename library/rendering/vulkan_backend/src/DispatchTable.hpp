@@ -1,6 +1,7 @@
 #pragma once
 
 #include "triglav/Macros.hpp"
+#include "vulkan/vulkan_core.h"
 
 #include <vulkan/vulkan.h>
 
@@ -42,6 +43,9 @@
    TG_PROC(vkCreateCommandPool, create_command_pool)                        \
    TG_PROC(vkDestroyCommandPool, destroy_command_pool)                      \
    TG_PROC(vkGetDeviceQueue, get_device_queue)                              \
+   TG_PROC(vkAllocateCommandBuffers, allocate_command_buffers)              \
+   TG_PROC(vkBeginCommandBuffer, begin_command_buffer)                      \
+   TG_PROC(vkEndCommandBuffer, end_command_buffer)                          \
    TG_PROC(vkCmdDispatch, cmd_dispatch)                                     \
    TG_PROC(vkCmdCopyBuffer, cmd_copy_buffer)
 

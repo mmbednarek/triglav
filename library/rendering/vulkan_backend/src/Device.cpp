@@ -3,8 +3,12 @@
 #include "DispatchTable.hpp"
 #include "GlobalState.hpp"
 #include "HostAllocator.hpp"
+#include "Job.hpp"
 #include "Util.hpp"
 
+#include "src/FinalizePass.hpp"
+#include "triglav/render_core/CompilationContext.hpp"
+#include "triglav/render_core/PipelineConstructPass.hpp"
 #include "triglav/render_core/RenderCore.hpp"
 #include "vulkan/vulkan_core.h"
 
@@ -151,14 +155,46 @@ render_core::EmptyResult Device::unmap_buffer(const render_core::Buffer buffer)
    return ren::OK;
 }
 
-ren::Result<ren::JobHandle> Device::compile_job(ren::CommandList& /*list*/)
+ren::Result<ren::JobHandle> Device::compile_job(ren::CompilationContext& context)
 {
-   return std::unexpected(ren::Status::Unsupported);
+   ren::PipelineConstructPass pass(context.cmd_list);
+   pass.run();
+
+   auto cmd_pool = gs().queue_manager->graphics_command_pool();
+   VkCommandBufferAllocateInfo allocate_info{VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO};
+   allocate_info.commandBufferCount = 1;
+   allocate_info.commandPool = cmd_pool;
+   allocate_info.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
+
+   VkResult res;
+
+   VkCommandBuffer cmd_buffer;
+   res = vk().allocate_command_buffers(device(), &allocate_info, &cmd_buffer);
+   if (res != VK_SUCCESS)
+      return std::unexpected(map_vulkan_result(res));
+
+
+   VkCommandBufferBeginInfo begin_info{VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO};
+   res = vk().begin_command_buffer(cmd_buffer, &begin_info);
+   if (res != VK_SUCCESS)
+      return std::unexpected(map_vulkan_result(res));
+
+   FinalizePass finalize_pass(context, cmd_buffer);
+   finalize_pass.run();
+
+   res = vk().end_command_buffer(cmd_buffer);
+   if (res != VK_SUCCESS)
+      return std::unexpected(map_vulkan_result(res));
+
+   GraphicsJob* job = new GraphicsJob();
+   job->command_buffer = cmd_buffer;
+
+   return ren::JobHandle{std::bit_cast<uintptr_t>(job)};
 }
 
 render_core::EmptyResult Device::execute_and_await(render_core::JobHandle /*job*/)
 {
-   return std::unexpected(ren::Status::Unsupported);
+   return ren::OK;
 }
 
 VkDevice Device::logical() const

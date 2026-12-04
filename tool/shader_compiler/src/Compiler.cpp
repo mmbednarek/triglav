@@ -243,7 +243,7 @@ asset::ShaderPropertyType to_shader_property_type(const slang::ParameterCategory
    case slang::ParameterCategory::ConstantBuffer:
       return asset::ShaderPropertyType::ConstantBuffer;
    case slang::ParameterCategory::UnorderedAccess:
-      return asset::ShaderPropertyType::RWStructuredBuffer;
+      return asset::ShaderPropertyType::StructuredBuffer;
    case slang::ParameterCategory::SamplerState:
       return asset::ShaderPropertyType::SamplerState;
    case slang::ParameterCategory::Uniform:
@@ -424,6 +424,8 @@ void Compiler::process_reflection(slang::ProgramLayout& layout)
 {
    for (u32 i = 0; i < layout.getParameterCount(); ++i) {
       auto* param = layout.getParameterByIndex(i);
+      auto* var_type = param->getVariable()->getType();
+      std::println("DEBUG VAR NAME: {}\n", var_type->getName());
 
       auto& dst_param = m_properties[param->getName()];
       dst_param.name = make_name_id(param->getName());
