@@ -33,6 +33,7 @@ enum class ShaderPropertyType
 {
    Texture2D,
    SamplerState,
+   Sampler2D,
    ConstantBuffer,
    StructuredBuffer,
    AccelerationStructure,
@@ -53,7 +54,7 @@ struct ShaderProperty
 {
    TG_META_STRUCT_BODY(ShaderProperty)
 
-   Name name;
+   std::string name;
    ShaderPropertyType type;
    ShaderPropertyAccess access;
    bool is_array;

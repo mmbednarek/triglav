@@ -1,6 +1,7 @@
 #include "PipelineCache.hpp"
 
 #include "triglav/Ranges.hpp"
+#include "triglav/asset/ShaderFormat.hpp"
 #include "triglav/graphics_api/Device.hpp"
 #include "triglav/graphics_api/PipelineBuilder.hpp"
 #include "triglav/graphics_api/ray_tracing/RayTracingPipeline.hpp"
@@ -93,10 +94,69 @@ graphics_api::ray_tracing::ShaderBindingTable& PipelineCache::get_shader_binding
    return pipeline_it->second;
 }
 
+const graphics_api::Shader& PipelineCache::get_shader(const ResourceName shader_name) const
+{
+   if (auto it = m_cached_shaders.find(shader_name); it != m_cached_shaders.end()) {
+      return it->second;
+   }
+
+   const asset::ShaderData* shader_data = nullptr;
+   graphics_api::PipelineStage pipeline_stage;
+   switch (shader_name.type()) {
+   case ResourceType::FragmentShader:
+      shader_data = &m_resource_manager.get(static_cast<FragmentShaderName>(shader_name));
+      pipeline_stage = graphics_api::PipelineStage::FragmentShader;
+      break;
+   case ResourceType::VertexShader:
+      shader_data = &m_resource_manager.get(static_cast<VertexShaderName>(shader_name));
+      pipeline_stage = graphics_api::PipelineStage::VertexShader;
+      break;
+   case ResourceType::ComputeShader:
+      shader_data = &m_resource_manager.get(static_cast<ComputeShaderName>(shader_name));
+      pipeline_stage = graphics_api::PipelineStage::ComputeShader;
+      break;
+   case ResourceType::RayGenShader:
+      shader_data = &m_resource_manager.get(static_cast<RayGenShaderName>(shader_name));
+      pipeline_stage = graphics_api::PipelineStage::RayGenerationShader;
+      break;
+   case ResourceType::RayClosestHitShader:
+      shader_data = &m_resource_manager.get(static_cast<RayClosestHitShaderName>(shader_name));
+      pipeline_stage = graphics_api::PipelineStage::ClosestHitShader;
+      break;
+   case ResourceType::RayMissShader:
+      shader_data = &m_resource_manager.get(static_cast<RayMissShaderName>(shader_name));
+      pipeline_stage = graphics_api::PipelineStage::MissShader;
+      break;
+   case ResourceType::HullShader:
+      shader_data = &m_resource_manager.get(static_cast<HullShaderName>(shader_name));
+      pipeline_stage = graphics_api::PipelineStage::HullShader;
+      break;
+   case ResourceType::DomainShader:
+      shader_data = &m_resource_manager.get(static_cast<DomainShaderName>(shader_name));
+      pipeline_stage = graphics_api::PipelineStage::DomainShader;
+      break;
+   default:
+      assert(false);
+      std::unreachable();
+      break;
+   }
+
+   std::span<const u8> spirv{};
+   for (const auto& blob : shader_data->blobs) {
+      if (blob.format == asset::BytecodeFormat::SPIRV) {
+         spirv = blob.data;
+         break;
+      }
+   }
+
+   auto [inserted, ok] = m_cached_shaders.emplace(shader_name, GAPI_CHECK(m_device.create_shader(pipeline_stage, "main", spirv)));
+   return inserted->second;
+}
+
 graphics_api::Pipeline PipelineCache::create_compute_pso(const ComputePipelineState& state) const
 {
    gapi::ComputePipelineBuilder builder(m_device);
-   builder.compute_shader(m_resource_manager.get(state.compute_shader.value()));
+   builder.compute_shader(this->get_shader(state.compute_shader.value()));
 
    write_descriptor_state(builder, state.descriptor_state);
 
@@ -107,13 +167,13 @@ graphics_api::Pipeline PipelineCache::create_graphics_pso(const GraphicPipelineS
 {
    gapi::GraphicsPipelineBuilder builder(m_device);
 
-   builder.vertex_shader(m_resource_manager.get(state.vertex_shader.value()));
-   builder.fragment_shader(m_resource_manager.get(state.fragment_shader.value()));
+   builder.vertex_shader(this->get_shader(state.vertex_shader.value()));
+   builder.fragment_shader(this->get_shader(state.fragment_shader.value()));
    if (state.hull_shader.has_value()) {
-      builder.hull_shader(m_resource_manager.get(state.hull_shader.value()));
+      builder.hull_shader(this->get_shader(state.hull_shader.value()));
    }
    if (state.domain_shader.has_value()) {
-      builder.domain_shader(m_resource_manager.get(state.domain_shader.value()));
+      builder.domain_shader(this->get_shader(state.domain_shader.value()));
    }
 
    write_descriptor_state(builder, state.descriptor_state);
@@ -150,13 +210,13 @@ graphics_api::ray_tracing::RayTracingPipeline PipelineCache::create_ray_tracing_
 {
    gapi::ray_tracing::RayTracingPipelineBuilder builder(m_device);
 
-   builder.ray_generation_shader(make_rt_shader_name(*state.ray_gen_shader), m_resource_manager.get(*state.ray_gen_shader));
+   builder.ray_generation_shader(make_rt_shader_name(*state.ray_gen_shader), this->get_shader(*state.ray_gen_shader));
 
    for (const auto shader : state.ray_miss_shaders) {
-      builder.miss_shader(make_rt_shader_name(shader), m_resource_manager.get(shader));
+      builder.miss_shader(make_rt_shader_name(shader), this->get_shader(shader));
    }
    for (const auto shader : state.ray_closest_hit_shaders) {
-      builder.closest_hit_shader(make_rt_shader_name(shader), m_resource_manager.get(shader));
+      builder.closest_hit_shader(make_rt_shader_name(shader), this->get_shader(shader));
    }
 
    write_descriptor_state(builder, state.descriptor_state);

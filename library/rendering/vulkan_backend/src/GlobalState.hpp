@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Device.hpp"
+#include "PipelineCache.hpp"
 #include "QueueManager.hpp"
 
 #include "triglav/Int.hpp"
@@ -27,6 +28,7 @@ struct GlobalState
    VmaVulkanFunctions vma_vulkan_functions;
    VmaAllocator vma_allocator;
    std::unique_ptr<QueueManager> queue_manager;
+   std::unique_ptr<PipelineCache> pipeline_cache;
 
    u32 present_queue_index = INVALID_QUEUE_ID;
    u32 graphics_queue_index = INVALID_QUEUE_ID;

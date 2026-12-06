@@ -40,7 +40,7 @@ render_core_sources = files([
 # !END
 ])
 
-render_core_deps = [graphics_api, core, geometry, font, io, resource, meta]
+render_core_deps = [graphics_api, core, geometry, font, io, resource, meta, asset]
 render_core_incl = include_directories(['include', 'include/triglav/render_core'])
 
 render_core_lib = static_library('render_core',

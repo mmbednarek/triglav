@@ -192,8 +192,30 @@ ren::Result<ren::JobHandle> Device::compile_job(ren::CompilationContext& context
    return ren::JobHandle{std::bit_cast<uintptr_t>(job)};
 }
 
-render_core::EmptyResult Device::execute_and_await(render_core::JobHandle /*job*/)
+render_core::EmptyResult Device::execute_and_await(const render_core::JobHandle job)
 {
+   const auto graphics_job = std::bit_cast<GraphicsJob*>(job.address);
+
+   VkSubmitInfo submit_info{VK_STRUCTURE_TYPE_SUBMIT_INFO};
+   submit_info.waitSemaphoreCount = 0;
+   submit_info.signalSemaphoreCount = 0;
+   submit_info.commandBufferCount = 1;
+   submit_info.pCommandBuffers = &graphics_job->command_buffer;
+
+   VkFenceCreateInfo fence_info{VK_STRUCTURE_TYPE_FENCE_CREATE_INFO};
+   VkFence fence;
+   VkResult result = vk().create_fence(device(), &fence_info, alloc_cbs(), &fence);
+   if (result != VK_SUCCESS)
+      return std::unexpected(map_vulkan_result(result));
+
+   auto queue_access = gs().queue_manager->next_graphics_queue().access();
+   result = vk().queue_submit(*queue_access, 1, &submit_info, fence);
+
+   vk().destroy_fence(device(), fence, alloc_cbs());
+
+   if (result != VK_SUCCESS)
+      return std::unexpected(map_vulkan_result(result));
+
    return ren::OK;
 }
 

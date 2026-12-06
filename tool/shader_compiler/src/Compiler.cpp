@@ -237,19 +237,49 @@ SlangStage to_slang_stage(const render_core::ShaderStage stage)
    }
 }
 
-asset::ShaderPropertyType to_shader_property_type(const slang::ParameterCategory category)
+asset::ShaderPropertyAccess map_access(const SlangResourceAccess access)
 {
-   switch (category) {
-   case slang::ParameterCategory::ConstantBuffer:
-      return asset::ShaderPropertyType::ConstantBuffer;
-   case slang::ParameterCategory::UnorderedAccess:
-      return asset::ShaderPropertyType::StructuredBuffer;
-   case slang::ParameterCategory::SamplerState:
-      return asset::ShaderPropertyType::SamplerState;
-   case slang::ParameterCategory::Uniform:
-      return asset::ShaderPropertyType::Texture2D;
+   switch (access) {
+   case SLANG_RESOURCE_ACCESS_READ:
+      return asset::ShaderPropertyAccess::Read;
+   case SLANG_RESOURCE_ACCESS_READ_WRITE:
+      return asset::ShaderPropertyAccess::ReadWrite;
+   case SLANG_RESOURCE_ACCESS_WRITE:
+      return asset::ShaderPropertyAccess::Write;
    default:
-      return {};
+      return asset::ShaderPropertyAccess::None;
+   }
+}
+
+void read_shader_properties(slang::TypeReflection& type_refl, asset::ShaderProperty& out_property)
+{
+   const slang::TypeReflection::Kind kind = type_refl.getKind();
+   if (kind == slang::TypeReflection::Kind::ConstantBuffer) {
+      out_property.type = asset::ShaderPropertyType::ConstantBuffer;
+      out_property.access = asset::ShaderPropertyAccess::Read;
+      return;
+   }
+
+   const SlangResourceShape shape = type_refl.getResourceShape();
+   out_property.access = map_access(type_refl.getResourceAccess());
+   out_property.is_array = kind == slang::TypeReflection::Kind::Array;
+
+   if (static_cast<u32>(shape) == 258) {
+      out_property.type = asset::ShaderPropertyType::Sampler2D;
+   }
+
+   switch (shape) {
+   case SLANG_TEXTURE_2D:
+      out_property.type = asset::ShaderPropertyType::Sampler2D;
+      break;
+   case SLANG_STRUCTURED_BUFFER:
+      out_property.type = asset::ShaderPropertyType::StructuredBuffer;
+      break;
+   case SLANG_ACCELERATION_STRUCTURE:
+      out_property.type = asset::ShaderPropertyType::AccelerationStructure;
+      break;
+   default:
+      break;
    }
 }
 
@@ -424,14 +454,13 @@ void Compiler::process_reflection(slang::ProgramLayout& layout)
 {
    for (u32 i = 0; i < layout.getParameterCount(); ++i) {
       auto* param = layout.getParameterByIndex(i);
-      auto* var_type = param->getVariable()->getType();
-      std::println("DEBUG VAR NAME: {}\n", var_type->getName());
 
       auto& dst_param = m_properties[param->getName()];
-      dst_param.name = make_name_id(param->getName());
+      dst_param.name = param->getName();
       dst_param.vulkan_descriptor_binding = param->getBindingIndex();
       dst_param.vulkan_descriptor_set = param->getBindingSpace();
-      dst_param.type = to_shader_property_type(param->getCategory());
+
+      read_shader_properties(*param->getVariable()->getType(), dst_param);
    }
 }
 

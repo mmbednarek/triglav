@@ -104,6 +104,7 @@ struct ComputePipelineState
 {
    std::optional<ComputeShaderName> compute_shader;
    DescriptorState descriptor_state;
+   std::vector<PushConstantDesc> push_constants;
 
    [[nodiscard]] PipelineHash hash() const;
 };
@@ -204,6 +205,7 @@ enum class Status
    OutOfDeviceMemory,
    OutOfHostMemory,
    InvalidArgument,
+   ShaderNotFound,
    Unsupported,
 };
 
@@ -302,6 +304,13 @@ struct SamplerState
 struct JobHandle
 {
    uintptr_t address;
+};
+
+enum class Backend
+{
+   Vulkan,
+   D3D12,
+   Metal,
 };
 
 inline u32 calculate_mip_count(const Vector2i& dims)

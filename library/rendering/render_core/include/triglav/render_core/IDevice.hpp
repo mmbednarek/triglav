@@ -21,7 +21,6 @@ class IDevice
    [[nodiscard]] virtual Result<void*> map_buffer(Buffer buffer) = 0;
    [[nodiscard]] virtual EmptyResult unmap_buffer(Buffer buffer) = 0;
 
-
    [[nodiscard]] virtual Result<JobHandle> compile_job(CompilationContext& context) = 0;
    [[nodiscard]] virtual EmptyResult execute_and_await(JobHandle job) = 0;
 };

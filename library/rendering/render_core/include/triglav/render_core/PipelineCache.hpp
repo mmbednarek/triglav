@@ -32,6 +32,8 @@ class PipelineCache
    graphics_api::Device& m_device;
    resource::ResourceManager& m_resource_manager;
 
+   const graphics_api::Shader& get_shader(ResourceName shader_name) const;
+
    [[nodiscard]] graphics_api::Pipeline create_compute_pso(const ComputePipelineState& state) const;
    [[nodiscard]] graphics_api::Pipeline create_graphics_pso(const GraphicPipelineState& state) const;
    [[nodiscard]] graphics_api::ray_tracing::RayTracingPipeline create_ray_tracing_pso(const RayTracingPipelineState& state) const;
@@ -42,6 +44,7 @@ class PipelineCache
    std::unordered_map<PipelineHash, graphics_api::Pipeline> m_pipelines;
    std::unordered_map<PipelineHash, graphics_api::ray_tracing::RayTracingPipeline> m_ray_tracing_pipelines;
    std::unordered_map<PipelineHash, graphics_api::ray_tracing::ShaderBindingTable> m_ray_tracing_shader_binding_tables;
+   mutable std::map<ResourceName, graphics_api::Shader> m_cached_shaders;
 };
 
 }// namespace triglav::render_core

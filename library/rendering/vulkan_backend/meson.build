@@ -1,6 +1,8 @@
 vulkan_backend_sources = files([
 # !GENERATED
         'include/triglav/vulkan_backend/VulkanBackend.hpp',
+        'src/Commands.cpp',
+        'src/Commands.hpp',
         'src/Device.cpp',
         'src/Device.hpp',
         'src/DispatchTable.cpp',
@@ -11,8 +13,10 @@ vulkan_backend_sources = files([
         'src/GlobalState.hpp',
         'src/HostAllocator.cpp',
         'src/HostAllocator.hpp',
-        'src/Job.hpp',
         'src/Job.cpp',
+        'src/Job.hpp',
+        'src/PipelineCache.cpp',
+        'src/PipelineCache.hpp',
         'src/QueueManager.cpp',
         'src/QueueManager.hpp',
         'src/Util.cpp',
@@ -24,7 +28,22 @@ vulkan_backend_sources = files([
 
 vulkan_backend_lib = static_library('vulkan_backend',
                                   sources : vulkan_backend_sources,
-                                  dependencies : [tp_vulkan_headers, tp_vulkan_memory_allocator, desktop, core, threading, io, tg_ktx, json_util, meta, render_core, project, os],
+                                  dependencies : [
+                                      tp_vulkan_headers,
+                                      tp_vulkan_memory_allocator,
+                                      desktop,
+                                      core,
+                                      engine,
+                                      threading,
+                                      io,
+                                      tg_ktx,
+                                      json_util,
+                                      meta,
+                                      render_core,
+                                      project,
+                                      os,
+                                      resource,
+                                  ],
                                   include_directories : ['include/triglav/vulkan_backend'],
 )
 

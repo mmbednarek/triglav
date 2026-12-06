@@ -1,5 +1,7 @@
 #pragma once
 
+#include "PipelineCache.hpp"
+
 #include "triglav/render_core/CommandList.hpp"
 #include "triglav/render_core/CompilationContext.hpp"
 #include "triglav/render_core/RenderCore.hpp"
@@ -17,12 +19,13 @@ class FinalizePass
    FinalizePass(render_core::CompilationContext& context, VkCommandBuffer cmd_buffer);
 
    void visit(render_core::CommandHeader* position, const render_core::detail::cmd::Dispatch& dispatch) const;
-   void visit(render_core::CommandHeader* position, const render_core::detail::cmd::CopyBuffer& dispatch) const;
+   void visit(render_core::CommandHeader* position, const render_core::detail::cmd::CopyBuffer& copy_buffer) const;
+   void visit(render_core::CommandHeader* position, const render_core::detail::cmd::BindComputePipeline& bind_compute_pipeline) const;
 
    void run();
 
  private:
-   VkBuffer get_buffer(Name name) const;
+   [[nodiscard]] VkBuffer get_buffer(Name name) const;
 
    render_core::CompilationContext& m_context;
    VkCommandBuffer m_cmd_buffer;

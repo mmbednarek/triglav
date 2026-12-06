@@ -70,6 +70,7 @@ class CommandList
 
       auto* obj = m_allocator.allocate_object<Command<TPayload>>();
       obj->payload = payload;
+      obj->header.id = TPayload::ID;
       obj->header.next = tmp_next;
       obj->header.prev = position;
       position->next = &obj->header;
@@ -83,6 +84,7 @@ class CommandList
 
       auto* obj = m_allocator.allocate_object<Command<TPayload>>();
       obj->payload = payload;
+      obj->header.id = TPayload::ID;
       obj->header.next = position;
       obj->header.prev = tmp_prev;
       position->prev = &obj->header;
@@ -94,6 +96,7 @@ class CommandList
    {
       auto* obj = m_allocator.allocate_object<Command<TPayload>>();
       obj->payload = payload;
+      obj->header.id = TPayload::ID;
       obj->header.next = position->next;
       obj->header.prev = position->prev;
       position->prev->next = obj;
