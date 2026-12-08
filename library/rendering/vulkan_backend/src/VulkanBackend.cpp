@@ -135,7 +135,7 @@ VKAPI_ATTR VkBool32 VKAPI_CALL validation_layers_callback(const VkDebugUtilsMess
       break;
    }
 
-   log_message(log_level, "VulkanValidation"_strv, "{}", p_callback_data->pMessage);
+   log_message(log_level, "VulkanValidation-New"_strv, "{}", p_callback_data->pMessage);
    return VK_FALSE;
 }
 

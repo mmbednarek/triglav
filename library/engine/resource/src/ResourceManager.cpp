@@ -25,7 +25,17 @@ namespace triglav::resource {
 using namespace name_literals;
 
 ResourceManager::ResourceManager(graphics_api::Device& device, font::FontManger& font_manager) :
-    m_device(device),
+    m_device(&device),
+    m_font_manager(font_manager)
+{
+#define TG_RESOURCE_TYPE(name, extension, cpp_type, stage) \
+   m_containers.emplace(ResourceType::name, std::make_unique<Container<ResourceType::name>>());
+   TG_RESOURCE_TYPE_LIST
+#undef TG_RESOURCE_TYPE
+}
+
+ResourceManager::ResourceManager(render_core::IDevice& device, font::FontManger& font_manager) :
+    m_new_device(&device),
     m_font_manager(font_manager)
 {
 #define TG_RESOURCE_TYPE(name, extension, cpp_type, stage) \

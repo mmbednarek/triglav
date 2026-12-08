@@ -11,6 +11,10 @@ namespace triglav::graphics_api {
 class Device;
 }
 
+namespace triglav::render_core {
+class IDevice;
+}
+
 namespace triglav::world {
 class Level;
 }
@@ -36,6 +40,7 @@ class Engine
    TG_EVENT(OnLevelLoaded, LevelName)
 
    void initialize(graphics_api::Device& device);
+   void initialize_new(render_core::IDevice& device);
    void destroy();
    void load_level(LevelName level_name);
    void on_loaded_assets(resource::LoadIndex load_index);
@@ -46,6 +51,7 @@ class Engine
    void register_system(world::SystemFactory factory);
 
    [[nodiscard]] graphics_api::Device* gfx_device() const;
+   [[nodiscard]] render_core::IDevice* new_device() const;
    [[nodiscard]] world::Level* current_level() const;
    [[nodiscard]] world::Level* level_by_name(LevelName name) const;
 
@@ -57,6 +63,7 @@ class Engine
    LevelName m_current_level_name;
    world::Level* m_current_level = nullptr;
    graphics_api::Device* m_graphics_device = nullptr;
+   render_core::IDevice* m_new_device = nullptr;
    LevelName m_pending_level_name;
    std::unique_ptr<world::Level> m_pending_level;
    std::map<LevelName, std::unique_ptr<world::Level>> m_levels;

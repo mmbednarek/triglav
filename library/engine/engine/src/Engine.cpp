@@ -16,7 +16,21 @@ void Engine::initialize(graphics_api::Device& device)
    m_graphics_device = &device;
    m_resource_manager = std::make_unique<resource::ResourceManager>(device, m_font_manger);
    TG_CONNECT_OPT(*m_resource_manager, OnLoadedAssets, on_loaded_assets);
-   log_info("Initialising engine");
+   log_info("Initializing engine");
+
+   project::PathManager::the().discover_resources();
+
+   m_load_index = m_resource_manager->load_asset_list(project::PathManager::the().translate_path("engine/index.yaml"_rc));
+   assert(m_load_index != resource::ERROR_LOADING_ASSET);
+}
+
+void Engine::initialize_new(render_core::IDevice& device)
+{
+   m_status.store(EngineStatus::Initializing);
+   m_new_device = &device;
+   m_resource_manager = std::make_unique<resource::ResourceManager>(device, m_font_manger);
+   TG_CONNECT_OPT(*m_resource_manager, OnLoadedAssets, on_loaded_assets);
+   log_info("Engine initialization is in progress");
 
    project::PathManager::the().discover_resources();
 

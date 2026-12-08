@@ -53,4 +53,5 @@ vulkan_backend = declare_dependency(
     dependencies : [desktop, core, threading, io, tg_ktx, render_core],
 )
 
-subdir('test')
+# Included from top level directory after shader commands are available
+# subdir('test')

@@ -75,6 +75,7 @@ subdir('shader')
 # Test that depend on shader
 subdir('library/rendering/render_core/test')
 subdir('library/rendering/renderer/test')
+subdir('library/rendering/vulkan_backend/test')
 subdir('library/ui/desktop_ui/example')
 
 subdir('tool/editor')

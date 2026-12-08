@@ -1,0 +1,3 @@
+version: 1
+resources:
+  - testing/shader/compute_test.cshader

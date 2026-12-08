@@ -1,6 +1,7 @@
 #include "triglav/Awaiter.hpp"
 #include "triglav/desktop/Entrypoint.hpp"
 #include "triglav/desktop/IDisplay.hpp"
+#include "triglav/engine/Engine.hpp"
 #include "triglav/io/Logging.hpp"
 #include "triglav/project/Name.hpp"
 #include "triglav/project/PathManager.hpp"
@@ -17,11 +18,13 @@ TG_PROJECT_NAME(triglav_vulkan_backend_test)
 using triglav::desktop::IDisplay;
 using triglav::desktop::InputArgs;
 using triglav::desktop::WindowAttribute;
+using triglav::engine::Engine;
 using triglav::resource::ResourceManager;
 
 using namespace triglav::string_literals;
 using namespace triglav::name_literals;
 
+TG_DEFINE_AWAITER(EngineReadyAwaiter, Engine, OnEngineReady)
 TG_DEFINE_AWAITER(LoadAssetsAwaiter, ResourceManager, OnLoadedAssets, triglav::resource::LoadIndex)
 
 int triglav_main(InputArgs& args, IDisplay& display)
@@ -35,6 +38,21 @@ int triglav_main(InputArgs& args, IDisplay& display)
       return EXIT_FAILURE;
 
    auto& device = triglav::vulkan_backend::get_device();
+
+   EngineReadyAwaiter engine_awaiter(Engine::the());
+   Engine::the().initialize_new(device);
+
+   std::println("Initializing engine...");
+
+   engine_awaiter.await();
+
+   LoadAssetsAwaiter awaiter(triglav::engine::resource_manager());
+
+   triglav::engine::resource_manager().load_asset_list(triglav::project::PathManager::the().translate_path("index.yaml"_rc));
+
+   std::println("Loading resources...");
+
+   awaiter.await();
 
    std::array<triglav::render_core::BufferCreateInfo, 2> buffer_infos{
       triglav::render_core::BufferCreateInfo{

@@ -2,8 +2,8 @@
 
 #include "Loader.hpp"
 
-#include "../../../../../rendering/geometry/include/triglav/geometry/Terrain.hpp"
 #include "triglav/ResourceType.hpp"
+#include "triglav/geometry/Terrain.hpp"
 
 namespace triglav::resource {
 

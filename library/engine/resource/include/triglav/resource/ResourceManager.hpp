@@ -22,6 +22,10 @@ namespace triglav::graphics_api {
 class Device;
 }
 
+namespace triglav::render_core {
+class IDevice;
+}
+
 namespace triglav::resource {
 
 constexpr LoadIndex ERROR_LOADING_ASSET = ~0u;
@@ -36,7 +40,8 @@ class ResourceManager
    TG_EVENT(OnFinishedLoadingAsset, ResourceName, u32, u32)
    TG_EVENT(OnLoadedAssets, LoadIndex)
 
-   explicit ResourceManager(graphics_api::Device& device, font::FontManger& font_manager);
+   ResourceManager(graphics_api::Device& device, font::FontManger& font_manager);
+   ResourceManager(render_core::IDevice& device, font::FontManger& font_manager);
 
    u32 load_asset_list(const io::Path& path);
    u32 load_asset(ResourceName resource_name);
@@ -54,9 +59,13 @@ class ResourceManager
    void load_resource(TypedName<CResourceType> name, const io::Path& path)
    {
       if constexpr (Loader<CResourceType>::type == ResourceLoadType::Graphics) {
-         container<CResourceType>().register_resource(name, Loader<CResourceType>::load_gpu(m_device, name, path));
+         if (m_device != nullptr) {// FIXME: Temporary hack during device transition
+            container<CResourceType>().register_resource(name, Loader<CResourceType>::load_gpu(*m_device, name, path));
+         }
       } else if constexpr (Loader<CResourceType>::type == ResourceLoadType::GraphicsDependent) {
-         container<CResourceType>().register_resource(name, Loader<CResourceType>::load_gpu(*this, m_device, path));
+         if (m_device != nullptr) {// FIXME: Temporary hack during device transition
+            container<CResourceType>().register_resource(name, Loader<CResourceType>::load_gpu(*this, *m_device, path));
+         }
       } else if constexpr (Loader<CResourceType>::type == ResourceLoadType::Font) {
          container<CResourceType>().register_resource(name, Loader<CResourceType>::load_font(m_font_manager, path));
       } else if constexpr (Loader<CResourceType>::type == ResourceLoadType::StaticDependent) {
@@ -97,7 +106,8 @@ class ResourceManager
    std::unique_ptr<LoadContext> m_load_context{};
    std::map<ResourceType, std::unique_ptr<IContainer>> m_containers;
    NameRegistry m_name_registry;
-   graphics_api::Device& m_device;
+   graphics_api::Device* m_device = nullptr;
+   render_core::IDevice* m_new_device = nullptr;
    font::FontManger& m_font_manager;
    std::atomic<LoadIndex> m_load_id;
 };

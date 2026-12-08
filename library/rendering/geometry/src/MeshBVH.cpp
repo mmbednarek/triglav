@@ -39,11 +39,10 @@ struct MeshBVHBaseTraits
       auto* out = new Node{
          .is_leaf_node = true,
          .bounding_box = leaf_node->bounding_box,
-         .leaf =
-            {
-               .primitive_id = leaf_node->leaf.primitive_id,
-               .primitive = leaf_node->leaf.primitive,
-            },
+         .leaf = {
+            .primitive_id = leaf_node->leaf.primitive_id,
+            .primitive = leaf_node->leaf.primitive,
+         },
       };
 
       leaf_node->is_leaf_node = false;
@@ -231,11 +230,10 @@ void MeshBVH::build(const MeshData& mesh_data)
    m_root = new Node{
       .is_leaf_node = true,
       .bounding_box = bounding_box_from_triangle(base_primitive),
-      .leaf =
-         {
-            .primitive_id = 0,
-            .primitive = base_primitive,
-         },
+      .leaf = {
+         .primitive_id = 0,
+         .primitive = base_primitive,
+      },
    };
    for (u32 i = 1; i < primitive_count; ++i) {
       auto primitive = get_mesh_primitive(mesh_data, i);
@@ -243,11 +241,10 @@ void MeshBVH::build(const MeshData& mesh_data)
                                new Node{
                                   .is_leaf_node = true,
                                   .bounding_box = bounding_box_from_triangle(primitive),
-                                  .leaf =
-                                     {
-                                        .primitive_id = i,
-                                        .primitive = primitive,
-                                     },
+                                  .leaf = {
+                                     .primitive_id = i,
+                                     .primitive = primitive,
+                                  },
                                });
    }
 }
