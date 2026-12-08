@@ -59,17 +59,25 @@ struct ShaderProperty
    ShaderPropertyAccess access;
    bool is_array;
 
-   u32 vulkan_descriptor_set;
    u32 vulkan_descriptor_binding;
-
    u32 d3d12_heap_offset;
+};
+
+struct DescriptorTable
+{
+   TG_META_STRUCT_BODY(DescriptorTable)
+
+   std::string name;
+   u32 vulkan_descriptor_set;
+   u32 d3d12_register_space;
+   std::vector<ShaderProperty> properties;
 };
 
 struct ShaderData
 {
    TG_META_STRUCT_BODY(ShaderData)
 
-   std::vector<ShaderProperty> properties;
+   std::vector<DescriptorTable> descriptor_tables;
    std::vector<ShaderBlob> blobs;
 };
 

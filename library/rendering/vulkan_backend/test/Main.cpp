@@ -34,6 +34,8 @@ int triglav_main(InputArgs& args, IDisplay& display)
    // Initialize logger
    triglav::LogManager::the().register_listener<triglav::io::StreamLogger>(triglav::io::stdout_writer());
 
+   triglav::threading::ThreadPool::the().initialize(4);
+
    if (const auto res = triglav::vulkan_backend::initialize_backend(&display); !res.has_value())
       return EXIT_FAILURE;
 
@@ -82,7 +84,7 @@ int triglav_main(InputArgs& args, IDisplay& display)
    builder.import_buffer("out_buffer"_name, buffers[0]);
    builder.import_buffer("staging_buffer"_name, buffers[1]);
 
-   builder.bind_compute_shader("shader/test_shader.cshader"_rc);
+   builder.bind_compute_shader("testing/shader/compute_test.cshader"_rc);
 
    builder.bind_buffer("sb_buffer"_name, "out_buffer"_name);
 

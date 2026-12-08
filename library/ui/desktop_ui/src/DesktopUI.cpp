@@ -17,35 +17,41 @@ ThemeProperties ThemeProperties::get_default()
       .foreground_color = {1.0f, 1.0f, 1.0f, 1.0f},
       .accent_color = {0.0f, 0.47f, 0.84f, 1.0f},
 
-      .button = {
-         .bg_color = {0.0f, 0.105f, 1.0f, 1.0f},
-         .bg_hover_color = {0.035f, 0.22f, 1.0f, 1.0f},
-         .bg_pressed_color = {0.0f, 0.015f, 0.48f, 1.0f},
-         .font_size = 15,
-      },
+      .button =
+         {
+            .bg_color = {0.0f, 0.105f, 1.0f, 1.0f},
+            .bg_hover_color = {0.035f, 0.22f, 1.0f, 1.0f},
+            .bg_pressed_color = {0.0f, 0.015f, 0.48f, 1.0f},
+            .font_size = 15,
+         },
 
-      .text_input = {
-         .bg_inactive = {0.12f, 0.12f, 0.12f, 1.0f},
-         .bg_active = {0.15f, 0.15f, 0.15f, 1.0f},
-         .bg_hover = {0.16f, 0.16f, 0.16f, 1.0f},
-         .font_size = 13,
-      },
+      .text_input =
+         {
+            .bg_inactive = {0.12f, 0.12f, 0.12f, 1.0f},
+            .bg_active = {0.15f, 0.15f, 0.15f, 1.0f},
+            .bg_hover = {0.16f, 0.16f, 0.16f, 1.0f},
+            .font_size = 13,
+         },
 
-      .dropdown = {
-         .bg = {0.12f, 0.12f, 0.12f, 1.0f},
-         .bg_hover = {0.16f, 0.16f, 0.16f, 1.0f},
-         .border = {0.2f, 0.2f, 0.2f, 1.0f},
-         .border_width = 1.0f,
-      },
-      .checkbox = {
-         .padding = 4.0f,
-      },
-      .tab_view = {
-         .font_size = 14,
-      },
-      .tree_view = {
-         .font_size = 14,
-      },
+      .dropdown =
+         {
+            .bg = {0.12f, 0.12f, 0.12f, 1.0f},
+            .bg_hover = {0.16f, 0.16f, 0.16f, 1.0f},
+            .border = {0.2f, 0.2f, 0.2f, 1.0f},
+            .border_width = 1.0f,
+         },
+      .checkbox =
+         {
+            .padding = 4.0f,
+         },
+      .tab_view =
+         {
+            .font_size = 14,
+         },
+      .tree_view =
+         {
+            .font_size = 14,
+         },
    };
 }
 

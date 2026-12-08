@@ -313,6 +313,27 @@ enum class Backend
    Metal,
 };
 
+enum class DescriptorType
+{
+   Texture2D,
+   SamplerState,
+   ConstantBuffer,
+   StructuredBuffer,
+   AccelerationStructure,
+};
+
+struct Descriptor
+{
+   DescriptorType type;
+   ResourceAccess access;
+   u32 count;
+};
+
+struct DescriptorTable
+{
+   uintptr_t address;
+};
+
 inline u32 calculate_mip_count(const Vector2i& dims)
 {
    return static_cast<int>(std::floor(std::log2(std::max(dims.x, dims.y)))) + 1;

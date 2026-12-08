@@ -352,15 +352,17 @@ std::optional<asset::ShaderBlob> Compiler::compile(const Target& target, const a
 
    std::array<slang::CompilerOptionEntry, 2> compiler_options{
       slang::CompilerOptionEntry{.name = slang::CompilerOptionName::Optimization,
-                                 .value = {
-                                    .kind = slang::CompilerOptionValueKind::Int,
-                                    .intValue0 = static_cast<i32>(build_type_to_optimization_level(m_build_type)),
-                                 }},
+                                 .value =
+                                    {
+                                       .kind = slang::CompilerOptionValueKind::Int,
+                                       .intValue0 = static_cast<i32>(build_type_to_optimization_level(m_build_type)),
+                                    }},
       slang::CompilerOptionEntry{.name = slang::CompilerOptionName::DebugInformation,
-                                 .value = {
-                                    .kind = slang::CompilerOptionValueKind::Int,
-                                    .intValue0 = static_cast<i32>(build_type_to_debug_information_level(m_build_type)),
-                                 }},
+                                 .value =
+                                    {
+                                       .kind = slang::CompilerOptionValueKind::Int,
+                                       .intValue0 = static_cast<i32>(build_type_to_debug_information_level(m_build_type)),
+                                    }},
    };
 
    slang::SessionDesc session_desc{};
@@ -450,23 +452,25 @@ std::optional<asset::ShaderBlob> Compiler::compile(const Target& target, const a
 
 void Compiler::process_reflection(slang::ProgramLayout& layout)
 {
+   auto& default_table = m_descriptor_tables["default"];
+   asset::DescriptorTable desc_table;
    for (u32 i = 0; i < layout.getParameterCount(); ++i) {
       auto* param = layout.getParameterByIndex(i);
 
-      auto& dst_param = m_properties[param->getName()];
-      dst_param.name = param->getName();
-      dst_param.vulkan_descriptor_binding = param->getBindingIndex();
-      dst_param.vulkan_descriptor_set = param->getBindingSpace();
+      asset::ShaderProperty property;
+      property.name = param->getName();
+      property.vulkan_descriptor_binding = param->getBindingIndex();
 
-      read_shader_properties(*param->getVariable()->getType(), dst_param);
+      read_shader_properties(*param->getVariable()->getType(), property);
+      default_table.properties.emplace_back(std::move(property));
    }
 }
 
-std::vector<asset::ShaderProperty> Compiler::get_properties() const
+std::vector<asset::DescriptorTable> Compiler::get_tables() const
 {
-   std::vector<asset::ShaderProperty> result;
-   for (const auto& prop : m_properties | std::views::values) {
-      result.emplace_back(prop);
+   std::vector<asset::DescriptorTable> result;
+   for (const auto& table : m_descriptor_tables | std::views::values) {
+      result.emplace_back(table);
    }
    return result;
 }

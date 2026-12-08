@@ -11,9 +11,10 @@ using namespace name_literals;
 
 engine::SystemRegisterer UI_WORLD_SYSTEM_REGISTERER{{
    .constructor = [](world::Level& level) -> std::unique_ptr<world::ISystem> { return std::make_unique<UIWorldSystem>(level); },
-   .components = std::vector<Name>{
-      "triglav::world::EntityLabel"_name,
-   },
+   .components =
+      std::vector<Name>{
+         "triglav::world::EntityLabel"_name,
+      },
 }};
 
 UIWorldSystem::UIWorldSystem(world::Level& level) :

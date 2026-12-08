@@ -128,10 +128,11 @@ const std::array<BindlessSceneObject, SCENE_MESH_COUNT> SCENE_OBJECTS{
       .material_id = 0,
       .transform_id = 0,
       .matrix_offset = ~0u,
-      .bounding_box = {
-         .min = {-1, -1, -1},
-         .max = {1, 1, 1},
-      },
+      .bounding_box =
+         {
+            .min = {-1, -1, -1},
+            .max = {1, 1, 1},
+         },
    },
    BindlessSceneObject{
       .index_count = 32,
@@ -140,10 +141,11 @@ const std::array<BindlessSceneObject, SCENE_MESH_COUNT> SCENE_OBJECTS{
       .material_id = 0,
       .transform_id = 1,
       .matrix_offset = ~0u,
-      .bounding_box = {
-         .min = {-1, -1, -1},
-         .max = {1, 1, 1},
-      },
+      .bounding_box =
+         {
+            .min = {-1, -1, -1},
+            .max = {1, 1, 1},
+         },
    },
    BindlessSceneObject{
       .index_count = 20,
@@ -152,10 +154,11 @@ const std::array<BindlessSceneObject, SCENE_MESH_COUNT> SCENE_OBJECTS{
       .material_id = 0,
       .transform_id = 2,
       .matrix_offset = ~0u,
-      .bounding_box = {
-         .min = {-1, -1, -1},
-         .max = {1, 1, 1},
-      },
+      .bounding_box =
+         {
+            .min = {-1, -1, -1},
+            .max = {1, 1, 1},
+         },
    },
 };
 

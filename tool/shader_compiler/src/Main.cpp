@@ -73,7 +73,7 @@ int main(int argc, const char** argv)
          return EXIT_FAILURE;
       }
 
-      shader_data.properties = compiler->get_properties();
+      shader_data.descriptor_tables = compiler->get_tables();
 
       triglav::asset::write_header(**file, stage_to_resource_type(target.stage));
       triglav::meta::serialize_binary(**file, shader_data.to_meta_ref());

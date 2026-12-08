@@ -44,15 +44,23 @@ TG_META_PROPERTY(name, std::string)
 TG_META_PROPERTY(type, triglav::asset::ShaderPropertyType)
 TG_META_PROPERTY(access, triglav::asset::ShaderPropertyAccess)
 TG_META_PROPERTY(is_array, bool)
-TG_META_PROPERTY(vulkan_descriptor_set, triglav::u32)
 TG_META_PROPERTY(vulkan_descriptor_binding, triglav::u32)
 TG_META_PROPERTY(d3d12_heap_offset, triglav::u32)
 TG_META_CLASS_END
 #undef TG_TYPE
 
+#define TG_TYPE(ns) ns(triglav, ns(asset, DescriptorTable))
+TG_META_CLASS_BEGIN
+TG_META_PROPERTY(name, std::string)
+TG_META_PROPERTY(vulkan_descriptor_set, triglav::u32)
+TG_META_PROPERTY(d3d12_register_space, triglav::u32)
+TG_META_ARRAY_PROPERTY(properties, triglav::asset::ShaderProperty)
+TG_META_CLASS_END
+#undef TG_TYPE
+
 #define TG_TYPE(ns) ns(triglav, ns(asset, ShaderData))
 TG_META_CLASS_BEGIN
-TG_META_ARRAY_PROPERTY(properties, triglav::asset::ShaderProperty)
+TG_META_ARRAY_PROPERTY(descriptor_tables, triglav::asset::DescriptorTable)
 TG_META_ARRAY_PROPERTY(blobs, triglav::asset::ShaderBlob)
 TG_META_CLASS_END
 #undef TG_TYPE

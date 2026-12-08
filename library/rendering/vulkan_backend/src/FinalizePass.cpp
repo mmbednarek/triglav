@@ -36,7 +36,7 @@ void FinalizePass::visit(render_core::CommandHeader* /*position*/,
    const auto result = gs().pipeline_cache->get_compute_pipelines({&bind_compute_pipeline.pso, 1}, out_pipelines);
    assert(result.has_value());
 
-   vk().cmd_bind_pipeline(m_cmd_buffer, VK_PIPELINE_BIND_POINT_COMPUTE, out_pipelines[1]);
+   vk().cmd_bind_pipeline(m_cmd_buffer, VK_PIPELINE_BIND_POINT_COMPUTE, out_pipelines[0]);
 }
 
 void FinalizePass::run()

@@ -24,12 +24,12 @@ class Compiler
                                             const std::map<std::string, std::string>& definitions,
                                             const std::vector<io::Path>& search_paths);
    void process_reflection(slang::ProgramLayout& layout);
-   [[nodiscard]] std::vector<asset::ShaderProperty> get_properties() const;
+   [[nodiscard]] std::vector<asset::DescriptorTable> get_tables() const;
 
  private:
    Slang::ComPtr<slang::IGlobalSession> m_global_session;
    BuildType m_build_type;
-   std::map<std::string, asset::ShaderProperty> m_properties;
+   std::map<std::string, asset::DescriptorTable> m_descriptor_tables;
    io::Path m_source_path;
    std::vector<char> m_source_shader;
 };
