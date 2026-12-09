@@ -326,7 +326,12 @@ struct Descriptor
 {
    DescriptorType type;
    ResourceAccess access;
-   u32 count;
+   union
+   {
+      Buffer buffer;
+      Texture texture;
+      SamplerState sampler_state;
+   };
 };
 
 struct DescriptorTable

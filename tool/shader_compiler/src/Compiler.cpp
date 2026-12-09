@@ -352,17 +352,15 @@ std::optional<asset::ShaderBlob> Compiler::compile(const Target& target, const a
 
    std::array<slang::CompilerOptionEntry, 2> compiler_options{
       slang::CompilerOptionEntry{.name = slang::CompilerOptionName::Optimization,
-                                 .value =
-                                    {
-                                       .kind = slang::CompilerOptionValueKind::Int,
-                                       .intValue0 = static_cast<i32>(build_type_to_optimization_level(m_build_type)),
-                                    }},
+                                 .value = {
+                                    .kind = slang::CompilerOptionValueKind::Int,
+                                    .intValue0 = static_cast<i32>(build_type_to_optimization_level(m_build_type)),
+                                 }},
       slang::CompilerOptionEntry{.name = slang::CompilerOptionName::DebugInformation,
-                                 .value =
-                                    {
-                                       .kind = slang::CompilerOptionValueKind::Int,
-                                       .intValue0 = static_cast<i32>(build_type_to_debug_information_level(m_build_type)),
-                                    }},
+                                 .value = {
+                                    .kind = slang::CompilerOptionValueKind::Int,
+                                    .intValue0 = static_cast<i32>(build_type_to_debug_information_level(m_build_type)),
+                                 }},
    };
 
    slang::SessionDesc session_desc{};

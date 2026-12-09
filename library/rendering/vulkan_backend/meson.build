@@ -3,6 +3,8 @@ vulkan_backend_sources = files([
         'include/triglav/vulkan_backend/VulkanBackend.hpp',
         'src/Commands.cpp',
         'src/Commands.hpp',
+        'src/DescriptorAllocator.cpp',
+        'src/DescriptorAllocator.hpp',
         'src/Device.cpp',
         'src/Device.hpp',
         'src/DispatchTable.cpp',

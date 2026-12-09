@@ -140,6 +140,13 @@ render_core::EmptyResult Device::destroy_buffers(const std::span<const render_co
    return ren::OK;
 }
 
+ren::Result<ren::DescriptorTable> create_descriptor_table(const std::span<const ren::Descriptor> descriptors) {}
+
+ren::EmptyResult destroy_descriptor_tables(std::span<const ren::DescriptorTable> descriptor_tables)
+{
+   return ren::OK;
+}
+
 render_core::Result<void*> Device::map_buffer(const render_core::Buffer buffer)
 {
    void* out;

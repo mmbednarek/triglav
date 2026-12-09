@@ -709,18 +709,16 @@ struct BoundingBox
 [[nodiscard]] constexpr BoundingBox Capsule::bounding_box() const
 {
    return {
-      .min =
-         {
-            std::min(point_a.x - radius, point_b.x - radius),
-            std::min(point_a.y - radius, point_b.y - radius),
-            std::min(point_a.z - radius, point_b.z - radius),
-         },
-      .max =
-         {
-            std::max(point_a.x + radius, point_b.x + radius),
-            std::max(point_a.y + radius, point_b.y + radius),
-            std::max(point_a.z + radius, point_b.z + radius),
-         },
+      .min = {
+         std::min(point_a.x - radius, point_b.x - radius),
+         std::min(point_a.y - radius, point_b.y - radius),
+         std::min(point_a.z - radius, point_b.z - radius),
+      },
+      .max = {
+         std::max(point_a.x + radius, point_b.x + radius),
+         std::max(point_a.y + radius, point_b.y + radius),
+         std::max(point_a.z + radius, point_b.z + radius),
+      },
    };
 }
 

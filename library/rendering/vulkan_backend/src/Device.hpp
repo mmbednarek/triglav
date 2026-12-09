@@ -25,10 +25,16 @@ class Device : public render_core::IDevice
                                                          std::span<render_core::Buffer> out_buffers) override;
    [[nodiscard]] render_core::EmptyResult destroy_buffers(std::span<const render_core::Buffer> buffers) override;
 
+   [[nodiscard]] render_core::Result<render_core::DescriptorTable>
+   create_descriptor_table(std::span<const render_core::Descriptor> descriptors) override;
+   [[nodiscard]] render_core::EmptyResult
+   destroy_descriptor_tables(std::span<const render_core::DescriptorTable> descriptor_tables) override;
+
    [[nodiscard]] render_core::Result<void*> map_buffer(render_core::Buffer buffer) override;
    [[nodiscard]] render_core::EmptyResult unmap_buffer(render_core::Buffer buffer) override;
 
    [[nodiscard]] render_core::Result<render_core::JobHandle> compile_job(render_core::CompilationContext& context) override;
+   [[nodiscard]] render_core::EmptyResult destroy_jobs(std::span<const render_core::JobHandle> jobs) override;
 
    [[nodiscard]] render_core::EmptyResult execute_and_await(render_core::JobHandle job) override;
 
