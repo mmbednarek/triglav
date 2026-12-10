@@ -6,6 +6,7 @@
 #include "HostAllocator.hpp"
 #include "Util.hpp"
 
+#include "src/DescriptorSetLayoutCache.hpp"
 #include "triglav/Int.hpp"
 #include "triglav/Logging.hpp"
 #include "triglav/desktop/ISurface.hpp"
@@ -484,6 +485,7 @@ render_core::EmptyResult initialize_backend(desktop::IDisplay* display)
 
    gs().queue_manager = std::make_unique<QueueManager>();
    gs().pipeline_cache = std::make_unique<PipelineCache>();
+   gs().descriptor_set_layout_cache = std::make_unique<DescriptorSetLayoutCache>();
 
    return render_core::OK;
 }
@@ -495,6 +497,7 @@ render_core::IDevice& get_device()
 
 void destroy_backend()
 {
+   gs().descriptor_set_layout_cache.reset();
    gs().pipeline_cache.reset();
    gs().queue_manager.reset();
    destroy_vma_allocator();

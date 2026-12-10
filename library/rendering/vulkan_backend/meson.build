@@ -5,6 +5,8 @@ vulkan_backend_sources = files([
         'src/Commands.hpp',
         'src/DescriptorAllocator.cpp',
         'src/DescriptorAllocator.hpp',
+        'src/DescriptorSetLayoutCache.cpp',
+        'src/DescriptorSetLayoutCache.hpp',
         'src/Device.cpp',
         'src/Device.hpp',
         'src/DispatchTable.cpp',

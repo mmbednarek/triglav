@@ -211,6 +211,19 @@ constexpr TIntegral align_up(TIntegral x, size_t a) noexcept
    return static_cast<int>(std::floor(std::log2(std::max(dims.x, dims.y)))) + 1;
 }
 
+template<std::integral TInt>
+struct Ratio
+{
+   TInt nominator;
+   TInt denominator;
+};
+
+template<std::integral TInt>
+[[nodiscard]] constexpr TInt operator*(TInt lhs, Ratio<TInt> rhs)
+{
+   return (lhs / rhs.denominator) * rhs.nominator + ((lhs % rhs.denominator) * rhs.nominator) / rhs.denominator;
+}
+
 }// namespace triglav
 
 template<>

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "DescriptorSetLayoutCache.hpp"
 #include "Device.hpp"
 #include "PipelineCache.hpp"
 #include "QueueManager.hpp"
@@ -29,6 +30,7 @@ struct GlobalState
    VmaAllocator vma_allocator;
    std::unique_ptr<QueueManager> queue_manager;
    std::unique_ptr<PipelineCache> pipeline_cache;
+   std::unique_ptr<DescriptorSetLayoutCache> descriptor_set_layout_cache;
 
    u32 present_queue_index = INVALID_QUEUE_ID;
    u32 graphics_queue_index = INVALID_QUEUE_ID;
