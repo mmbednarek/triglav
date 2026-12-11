@@ -16,6 +16,7 @@
    TG_CMD(BindBuffer)                   \
    TG_CMD(BindSamplerState)             \
    TG_CMD(BindVertexLayout)             \
+   TG_CMD(BindBindingBlock)             \
    TG_CMD(PlaceTextureBarrier)          \
    TG_CMD(PlaceBufferBarrier)           \
    TG_CMD(DrawPrimitives)               \
@@ -142,6 +143,14 @@ struct BindVertexLayout
    static constexpr CommandID ID = CommandID::BindVertexLayout;
 
    VertexLayout vertex_layout;
+};
+
+struct BindBindingBlock
+{
+   static constexpr CommandID ID = CommandID::BindBindingBlock;
+
+   Name block_name;
+   BindingBlock block;
 };
 
 struct PlaceTextureBarrier

@@ -44,6 +44,7 @@
    TG_PROC(vkDestroyCommandPool, destroy_command_pool)                      \
    TG_PROC(vkCreateDescriptorSetLayout, create_descriptor_set_layout)       \
    TG_PROC(vkDestroyDescriptorSetLayout, destroy_descriptor_set_layout)     \
+   TG_PROC(vkUpdateDescriptorSets, update_descriptor_sets)                  \
    TG_PROC(vkCreatePipelineLayout, create_pipeline_layout)                  \
    TG_PROC(vkGetDeviceQueue, get_device_queue)                              \
    TG_PROC(vkQueueSubmit, queue_submit)                                     \
@@ -60,7 +61,8 @@
    TG_PROC(vkEndCommandBuffer, end_command_buffer)                          \
    TG_PROC(vkCmdDispatch, cmd_dispatch)                                     \
    TG_PROC(vkCmdCopyBuffer, cmd_copy_buffer)                                \
-   TG_PROC(vkCmdBindPipeline, cmd_bind_pipeline)
+   TG_PROC(vkCmdBindPipeline, cmd_bind_pipeline)                            \
+   TG_PROC(vkCmdBindDescriptorSets, cmd_bind_descriptor_sets)
 
 
 namespace triglav::vulkan_backend {

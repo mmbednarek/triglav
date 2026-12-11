@@ -6,6 +6,7 @@
 #include "HostAllocator.hpp"
 #include "Util.hpp"
 
+#include "src/DescriptorAllocator.hpp"
 #include "src/DescriptorSetLayoutCache.hpp"
 #include "triglav/Int.hpp"
 #include "triglav/Logging.hpp"
@@ -486,6 +487,7 @@ render_core::EmptyResult initialize_backend(desktop::IDisplay* display)
    gs().queue_manager = std::make_unique<QueueManager>();
    gs().pipeline_cache = std::make_unique<PipelineCache>();
    gs().descriptor_set_layout_cache = std::make_unique<DescriptorSetLayoutCache>();
+   gs().general_descriptor_allocator = std::make_unique<DescriptorAllocator>();
 
    return render_core::OK;
 }
@@ -497,6 +499,7 @@ render_core::IDevice& get_device()
 
 void destroy_backend()
 {
+   gs().general_descriptor_allocator.reset();
    gs().descriptor_set_layout_cache.reset();
    gs().pipeline_cache.reset();
    gs().queue_manager.reset();

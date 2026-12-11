@@ -1,4 +1,5 @@
 #include "PipelineConstructPass.hpp"
+#include "detail/Commands.hpp"
 
 namespace triglav::render_core {
 
@@ -54,7 +55,19 @@ void PipelineConstructPass::visit(CommandList::Node* node, const detail::cmd::Di
    m_cmd_list.insert_before<detail::cmd::BindComputePipeline>(node, detail::cmd::BindComputePipeline{
                                                                        .pso = m_comp_state,
                                                                     });
+
+   for (const auto& binding : m_pending_bindings) {
+      m_cmd_list.insert_before<detail::cmd::BindBindingBlock>(node, binding);
+   }
+   m_pending_bindings.clear();
+
    m_comp_state = {};
+}
+
+void PipelineConstructPass::visit(CommandList::Node* node, const detail::cmd::BindBindingBlock& bind_binding_block)
+{
+   m_pending_bindings.push_back(bind_binding_block);
+   m_cmd_list.remove_command(node);
 }
 
 void PipelineConstructPass::run()

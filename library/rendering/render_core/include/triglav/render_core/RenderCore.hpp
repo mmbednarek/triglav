@@ -264,7 +264,7 @@ struct TextureCreateInfo
 
 struct Texture
 {
-   uintptr_t address;
+   uintptr_t address[2];
 };
 
 enum class BufferUsage
@@ -313,7 +313,7 @@ enum class Backend
    Metal,
 };
 
-enum class DescriptorType
+enum class ShaderBindingType
 {
    Texture2D,
    SamplerState,
@@ -322,10 +322,11 @@ enum class DescriptorType
    AccelerationStructure,
 };
 
-struct Descriptor
+struct ShaderBinding
 {
-   DescriptorType type;
+   ShaderBindingType type;
    ResourceAccess access;
+   ShaderStageFlags shader_stages;
    union
    {
       Buffer buffer;
@@ -334,7 +335,7 @@ struct Descriptor
    };
 };
 
-struct DescriptorTable
+struct BindingBlock
 {
    uintptr_t address;
 };

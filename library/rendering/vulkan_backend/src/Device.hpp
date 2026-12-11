@@ -4,6 +4,7 @@
 #include "triglav/render_core/RenderCore.hpp"
 
 #include <map>
+#include <span>
 #include <vk_mem_alloc.h>
 #include <vulkan/vulkan.h>
 
@@ -25,10 +26,9 @@ class Device : public render_core::IDevice
                                                          std::span<render_core::Buffer> out_buffers) override;
    [[nodiscard]] render_core::EmptyResult destroy_buffers(std::span<const render_core::Buffer> buffers) override;
 
-   [[nodiscard]] render_core::Result<render_core::DescriptorTable>
-   create_descriptor_table(std::span<const render_core::Descriptor> descriptors) override;
-   [[nodiscard]] render_core::EmptyResult
-   destroy_descriptor_tables(std::span<const render_core::DescriptorTable> descriptor_tables) override;
+   [[nodiscard]] render_core::Result<render_core::BindingBlock>
+   create_binding_block(std::span<const render_core::ShaderBinding> bindings) override;
+   [[nodiscard]] render_core::EmptyResult destroy_binding_blocks(std::span<const render_core::BindingBlock> binding_blocks) override;
 
    [[nodiscard]] render_core::Result<void*> map_buffer(render_core::Buffer buffer) override;
    [[nodiscard]] render_core::EmptyResult unmap_buffer(render_core::Buffer buffer) override;

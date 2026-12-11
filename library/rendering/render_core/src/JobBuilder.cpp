@@ -1,5 +1,6 @@
 #include "JobBuilder.hpp"
 #include "CompilationContext.hpp"
+#include "detail/Commands.hpp"
 
 namespace triglav::render_core {
 
@@ -31,6 +32,11 @@ void JobBuilder::bind_buffer(const Name shader_property, const Name buffer)
 void JobBuilder::bind_vertex_layout(const VertexLayout& layout)
 {
    m_context.cmd_list.append_command<detail::cmd::BindVertexLayout>({layout});
+}
+
+void JobBuilder::bind_block(Name block_name, BindingBlock block)
+{
+   m_context.cmd_list.append_command<detail::cmd::BindBindingBlock>({block_name, block});
 }
 
 void JobBuilder::dispatch(const Vector3i dimensions)

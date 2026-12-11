@@ -1,4 +1,5 @@
 #include "Util.hpp"
+#include "triglav/render_core/RenderCore.hpp"
 #include <vulkan/vulkan_core.h>
 
 namespace triglav::vulkan_backend {
@@ -166,6 +167,51 @@ VkBufferUsageFlags map_buffer_usage_flags(const render_core::BufferUsageFlags us
       result |= VK_BUFFER_USAGE_INDIRECT_BUFFER_BIT;
 
    return result;
+}
+
+VkDescriptorType map_descriptor_type(render_core::ShaderBindingType res_type, render_core::ResourceAccess res_access)
+{
+   switch (res_type) {
+   case render_core::ShaderBindingType::Texture2D: {
+      switch (res_access) {
+      case render_core::ResourceAccess::Read:
+         return VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE;
+      case render_core::ResourceAccess::Write:
+         [[fallthrough]];
+      case render_core::ResourceAccess::ReadWrite:
+         return VK_DESCRIPTOR_TYPE_STORAGE_IMAGE;
+      default:
+         break;
+      }
+      break;
+   }
+   case render_core::ShaderBindingType::SamplerState:
+      return VK_DESCRIPTOR_TYPE_SAMPLER;
+   case render_core::ShaderBindingType::ConstantBuffer:
+      return VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
+   case render_core::ShaderBindingType::StructuredBuffer:
+      return VK_DESCRIPTOR_TYPE_STORAGE_BUFFER;
+   case render_core::ShaderBindingType::AccelerationStructure:
+      return VK_DESCRIPTOR_TYPE_ACCELERATION_STRUCTURE_KHR;
+   }
+
+   return VK_DESCRIPTOR_TYPE_MAX_ENUM;
+}
+
+VkImageLayout map_shader_image_layout(const render_core::ResourceAccess res_access)
+{
+   switch (res_access) {
+   case render_core::ResourceAccess::Read:
+      return VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+   case render_core::ResourceAccess::Write:
+      [[fallthrough]];
+   case render_core::ResourceAccess::ReadWrite:
+      return VK_IMAGE_LAYOUT_GENERAL;
+   default:
+      break;
+   }
+
+   return VK_IMAGE_LAYOUT_UNDEFINED;
 }
 
 }// namespace triglav::vulkan_backend

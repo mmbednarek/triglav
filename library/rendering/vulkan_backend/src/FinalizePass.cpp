@@ -4,6 +4,7 @@
 #include "GlobalState.hpp"
 
 #include <vulkan/vulkan.h>
+#include <vulkan/vulkan_core.h>
 
 namespace triglav::vulkan_backend {
 
@@ -30,13 +31,27 @@ void FinalizePass::visit(render_core::CommandHeader* /*position*/, const render_
 }
 
 void FinalizePass::visit(render_core::CommandHeader* /*position*/,
-                         const render_core::detail::cmd::BindComputePipeline& bind_compute_pipeline) const
+                         const render_core::detail::cmd::BindComputePipeline& bind_compute_pipeline)
 {
    std::array<VkPipeline, 1> out_pipelines{};
-   const auto result = gs().pipeline_cache->get_compute_pipelines({&bind_compute_pipeline.pso, 1}, out_pipelines);
+   std::array<VkPipelineLayout, 1> out_pipeline_layouts{};
+   const auto result = gs().pipeline_cache->get_compute_pipelines({&bind_compute_pipeline.pso, 1}, out_pipelines, out_pipeline_layouts);
    assert(result.has_value());
 
+   m_active_pipeline_bind_point = VK_PIPELINE_BIND_POINT_COMPUTE;
+   m_active_pipeline_layout = out_pipeline_layouts[0];
+
    vk().cmd_bind_pipeline(m_cmd_buffer, VK_PIPELINE_BIND_POINT_COMPUTE, out_pipelines[0]);
+}
+
+void FinalizePass::visit(render_core::CommandHeader* /*position*/,
+                         const render_core::detail::cmd::BindBindingBlock& bind_binding_block) const
+{
+   assert(m_active_pipeline_bind_point < VK_PIPELINE_BIND_POINT_MAX_ENUM);
+   assert(m_active_pipeline_layout != nullptr);
+
+   VkDescriptorSet desc_set = std::bit_cast<VkDescriptorSet>(bind_binding_block.block);
+   vk().cmd_bind_descriptor_sets(m_cmd_buffer, m_active_pipeline_bind_point, m_active_pipeline_layout, 0, 1, &desc_set, 0, nullptr);
 }
 
 void FinalizePass::run()

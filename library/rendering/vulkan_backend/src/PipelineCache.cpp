@@ -106,7 +106,7 @@ VkPipelineStageFlags to_pipeline_stage_flags(const graphics_api::PipelineStageFl
 }// namespace
 
 render_core::EmptyResult PipelineCache::get_compute_pipelines(const std::span<const render_core::ComputePipelineState> in_pipelines,
-                                                              std::span<VkPipeline> out_pipelines)
+                                                              std::span<VkPipeline> out_pipelines, std::span<VkPipelineLayout> out_layouts)
 {
    if (in_pipelines.size() != out_pipelines.size())
       return std::unexpected(render_core::Status::InvalidArgument);
@@ -141,6 +141,10 @@ render_core::EmptyResult PipelineCache::get_compute_pipelines(const std::span<co
       auto layout = this->get_pipeline_layout(in_pipelines[i].descriptor_state, in_pipelines[i].push_constants);
       if (!layout.has_value())
          return std::unexpected(layout.error());
+
+      if (!out_layouts.empty()) {
+         out_layouts[i] = *layout;
+      }
 
       const auto& shader_blob = engine::resource_manager().get(*in_pipelines[i].compute_shader);
       const auto spirv = find_spirv_blob(shader_blob);

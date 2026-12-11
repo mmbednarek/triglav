@@ -10,7 +10,7 @@ constexpr u32 DESCRIPTOR_TYPE_COUNT = 11;
 class DescriptorAllocator
 {
  public:
-   DescriptorAllocator();
+   DescriptorAllocator() = default;
 
    render_core::EmptyResult allocate_descriptor_sets(std::span<const VkDescriptorSetLayoutCreateInfo>, std::span<VkDescriptorSet> out_sets);
    void reset();
@@ -23,7 +23,7 @@ class DescriptorAllocator
    std::vector<VkDescriptorPool> m_used_pools;
    VkDescriptorPool m_active_pool = nullptr;
    u32 m_current_max_descriptor_count = 8;
-   std::array<VkDescriptorPoolSize, DESCRIPTOR_TYPE_COUNT> m_descriptor_pool_sizes;
+   std::array<VkDescriptorPoolSize, DESCRIPTOR_TYPE_COUNT> m_descriptor_pool_sizes{};
 };
 
 }// namespace triglav::vulkan_backend

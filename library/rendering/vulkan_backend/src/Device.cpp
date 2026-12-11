@@ -1,18 +1,21 @@
 #include "Device.hpp"
 
+#include "DescriptorSetWriter.hpp"
 #include "DispatchTable.hpp"
+#include "FinalizePass.hpp"
 #include "GlobalState.hpp"
 #include "HostAllocator.hpp"
+#include "Image.hpp"
 #include "Job.hpp"
 #include "Util.hpp"
 
-#include "src/FinalizePass.hpp"
 #include "triglav/render_core/CompilationContext.hpp"
 #include "triglav/render_core/PipelineConstructPass.hpp"
 #include "triglav/render_core/RenderCore.hpp"
 #include "vulkan/vulkan_core.h"
 
 #include <expected>
+#include <vulkan/vulkan.h>
 
 namespace triglav::vulkan_backend {
 
@@ -68,14 +71,17 @@ ren::EmptyResult Device::create_textures(std::span<const ren::TextureCreateInfo>
    for (const auto& info : create_infos) {
       tex_info_to_vulkan(info, vk_create_info);
 
-      VkImage image;
+      Image image{};
       VmaAllocation allocation;
-      const auto res = vmaCreateImage(gs().vma_allocator, &vk_create_info, &alloc_create_info, &image, &allocation, nullptr);
+      const auto res = vmaCreateImage(gs().vma_allocator, &vk_create_info, &alloc_create_info, &image.image, &allocation, nullptr);
       if (res != VK_SUCCESS) {
          return std::unexpected(map_vulkan_result(res));
       }
-      *out_it = std::bit_cast<ren::Texture>(image);
-      m_vma_allocations[out_it->address] = allocation;
+
+      // TODO: Create an image view
+
+      *out_it = image.to_texture();
+      m_vma_allocations[out_it->address[0]] = allocation;
       ++out_it;
    }
 
@@ -85,10 +91,10 @@ ren::EmptyResult Device::create_textures(std::span<const ren::TextureCreateInfo>
 render_core::EmptyResult Device::destroy_textures(const std::span<const render_core::Texture> textures)
 {
    for (const auto tex : textures) {
-      const VkImage vk_image = std::bit_cast<VkImage>(tex);
-      const auto alloc = m_vma_allocations[tex.address];
-      vmaDestroyImage(gs().vma_allocator, vk_image, alloc);
-      m_vma_allocations.erase(tex.address);
+      const Image vk_image = Image::from_texture(tex);
+      const auto alloc = m_vma_allocations[tex.address[0]];
+      vmaDestroyImage(gs().vma_allocator, vk_image.image, alloc);
+      m_vma_allocations.erase(tex.address[0]);
    }
 
    return ren::OK;
@@ -140,10 +146,74 @@ render_core::EmptyResult Device::destroy_buffers(const std::span<const render_co
    return ren::OK;
 }
 
-ren::Result<ren::DescriptorTable> create_descriptor_table(const std::span<const ren::Descriptor> descriptors) {}
-
-ren::EmptyResult destroy_descriptor_tables(std::span<const ren::DescriptorTable> descriptor_tables)
+ren::Result<ren::BindingBlock> Device::create_binding_block(const std::span<const ren::ShaderBinding> bindings)
 {
+   std::vector<VkDescriptorSetLayoutBinding> layout_bindings{bindings.size()};
+   for (u32 i = 0; i < bindings.size(); ++i) {
+      const auto& binding = bindings[i];
+      auto& layout = layout_bindings[i];
+      layout.binding = i;
+      layout.descriptorCount = 1;
+      layout.descriptorType = map_descriptor_type(binding.type, binding.access);
+   }
+
+   VkDescriptorSetLayoutCreateInfo create_info{VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO};
+   create_info.bindingCount = layout_bindings.size();
+   create_info.pBindings = layout_bindings.data();
+
+   VkDescriptorSet desc_set;
+   auto res = gs().general_descriptor_allocator->allocate_descriptor_sets({&create_info, 1}, {&desc_set, 1});
+   if (!res.has_value())
+      return std::unexpected(res.error());
+
+   DescriptorSetWriter set_writer(m_device);
+   for (u32 i = 0; i < bindings.size(); ++i) {
+      const auto& binding = bindings[i];
+      switch (binding.type) {
+      case render_core::ShaderBindingType::Texture2D: {
+         const auto& tex = Image::from_texture(binding.texture);
+         VkDescriptorImageInfo image_info{
+            .sampler = nullptr,
+            .imageView = tex.default_view,
+            .imageLayout = map_shader_image_layout(binding.access),
+         };
+         set_writer.write_image(i, desc_set, layout_bindings[i].descriptorType, image_info);
+         break;
+      }
+      case render_core::ShaderBindingType::SamplerState: {
+         VkDescriptorImageInfo image_info{
+            .sampler = std::bit_cast<VkSampler>(binding.sampler_state),
+            .imageView = nullptr,
+            .imageLayout = VK_IMAGE_LAYOUT_UNDEFINED,
+         };
+         set_writer.write_image(i, desc_set, layout_bindings[i].descriptorType, image_info);
+         break;
+      }
+      case render_core::ShaderBindingType::ConstantBuffer:
+         [[fallthrough]];
+      case render_core::ShaderBindingType::StructuredBuffer: {
+         VkDescriptorBufferInfo buffer_info{
+            .buffer = std::bit_cast<VkBuffer>(binding.buffer),
+            .offset = 0,
+            .range = VK_WHOLE_SIZE,
+         };
+         set_writer.write_buffer(i, desc_set, layout_bindings[i].descriptorType, buffer_info);
+         break;
+      }
+      case render_core::ShaderBindingType::AccelerationStructure:
+         assert(false && "Not supported");
+         break;
+      }
+   }
+
+   set_writer.finalize();
+
+   return ren::BindingBlock{std::bit_cast<uintptr_t>(desc_set)};
+}
+
+ren::EmptyResult Device::destroy_binding_blocks(std::span<const ren::BindingBlock> /*binding_blocks*/)
+{
+   // TODO: Implement
    return ren::OK;
 }
 
@@ -197,6 +267,12 @@ ren::Result<ren::JobHandle> Device::compile_job(ren::CompilationContext& context
    job->command_buffer = cmd_buffer;
 
    return ren::JobHandle{std::bit_cast<uintptr_t>(job)};
+}
+
+render_core::EmptyResult Device::destroy_jobs(std::span<const render_core::JobHandle> /*jobs*/)
+{
+   // TODO: Implement
+   return ren::OK;
 }
 
 render_core::EmptyResult Device::execute_and_await(const render_core::JobHandle job)

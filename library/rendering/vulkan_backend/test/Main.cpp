@@ -6,6 +6,7 @@
 #include "triglav/project/Name.hpp"
 #include "triglav/project/PathManager.hpp"
 #include "triglav/render_core/JobBuilder.hpp"
+#include "triglav/render_core/RenderCore.hpp"
 #include "triglav/resource/ResourceManager.hpp"
 #include "triglav/testing_core/GTest.hpp"
 #include "triglav/threading/ThreadPool.hpp"
@@ -79,6 +80,16 @@ int triglav_main(InputArgs& args, IDisplay& display)
    if (!device.unmap_buffer(buffers[1]).has_value())
       return EXIT_FAILURE;
 
+   triglav::render_core::ShaderBinding binding{
+      .type = triglav::render_core::ShaderBindingType::StructuredBuffer,
+      .access = triglav::render_core::ResourceAccess::ReadWrite,
+      .shader_stages = triglav::render_core::ShaderStage::Compute,
+      .buffer = buffers[0],
+   };
+   auto binding_block = device.create_binding_block({&binding, 1});
+   if (!binding_block.has_value())
+      return EXIT_FAILURE;
+
    triglav::render_core::JobBuilder builder;
 
    builder.import_buffer("out_buffer"_name, buffers[0]);
@@ -86,7 +97,7 @@ int triglav_main(InputArgs& args, IDisplay& display)
 
    builder.bind_compute_shader("testing/shader/compute_test.cshader"_rc);
 
-   builder.bind_buffer("sb_buffer"_name, "out_buffer"_name);
+   builder.bind_block("default"_name, *binding_block);
 
    builder.dispatch({1, 1, 1});
 
