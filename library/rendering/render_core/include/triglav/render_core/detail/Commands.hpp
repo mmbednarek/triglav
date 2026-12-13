@@ -151,6 +151,7 @@ struct BindBindingBlock
 
    Name block_name;
    BindingBlock block;
+   BindingBlockLayout layout;// fetch layout from backend
 };
 
 struct PlaceTextureBarrier

@@ -74,7 +74,11 @@ class CommandList
       obj->header.next = tmp_next;
       obj->header.prev = position;
       position->next = &obj->header;
-      tmp_next->prev = &obj->header;
+      if (tmp_next == nullptr) {
+         m_tail = &obj->header;
+      } else {
+         tmp_next->prev = &obj->header;
+      }
    }
 
    template<typename TPayload>
@@ -88,7 +92,11 @@ class CommandList
       obj->header.next = position;
       obj->header.prev = tmp_prev;
       position->prev = &obj->header;
-      tmp_prev->next = &obj->header;
+      if (tmp_prev == nullptr) {
+         m_head = &obj->header;
+      } else {
+         tmp_prev->next = &obj->header;
+      }
    }
 
    template<typename TPayload>

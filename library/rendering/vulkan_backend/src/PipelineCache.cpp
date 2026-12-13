@@ -4,6 +4,7 @@
 #include "GlobalState.hpp"
 #include "HostAllocator.hpp"
 #include "Util.hpp"
+#include "triglav/Hashing.hpp"
 #include "triglav/asset/ShaderFormat.hpp"
 
 #include "triglav/engine/Engine.hpp"
@@ -22,85 +23,32 @@ std::span<const u8> find_spirv_blob(const asset::ShaderData& shader_data)
    return {};
 }
 
-VkDescriptorType to_descriptor_type(const graphics_api::DescriptorType descriptor_type)
+render_core::PipelineHash hash_block_layout(const render_core::BindingBlockLayout& block_layout)
 {
-   switch (descriptor_type) {
-   case graphics_api::DescriptorType::UniformBuffer:
-      return VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
-   case graphics_api::DescriptorType::StorageBuffer:
-      return VK_DESCRIPTOR_TYPE_STORAGE_BUFFER;
-   case graphics_api::DescriptorType::Sampler:
-      return VK_DESCRIPTOR_TYPE_SAMPLER;
-   case graphics_api::DescriptorType::ImageSampler:
-      return VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
-   case graphics_api::DescriptorType::ImageOnly:
-      return VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE;
-   case graphics_api::DescriptorType::StorageImage:
-      return VK_DESCRIPTOR_TYPE_STORAGE_IMAGE;
-   case graphics_api::DescriptorType::AccelerationStructure:
-      return VK_DESCRIPTOR_TYPE_ACCELERATION_STRUCTURE_KHR;
+   HashState h;
+
+   h.combine(block_layout.name);
+   for (const auto& binding : block_layout.bindings) {
+      h.combine(binding.count);
+      h.combine(binding.name);
+      h.combine(static_cast<u64>(binding.type));
+      h.combine(static_cast<u64>(binding.access));
+      h.combine(static_cast<u64>(binding.shader_stages.value));
    }
-   return VK_DESCRIPTOR_TYPE_MAX_ENUM;
+
+   return h.get();
 }
 
-VkPipelineStageFlags to_pipeline_stage_flags(const graphics_api::PipelineStageFlags flags)
+render_core::PipelineHash hash_pipeline_layout(const std::span<const render_core::BindingBlockLayout> layouts)
 {
-   VkPipelineStageFlags result{};
-   if (flags & graphics_api::PipelineStage::Entrypoint) {
-      result |= VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT;
+   HashState h;
+
+   for (const auto& layout : layouts) {
+      h.combine(layout.name);
+      h.combine(hash_block_layout(layout));
    }
-   if (flags & graphics_api::PipelineStage::DrawIndirect) {
-      result |= VK_PIPELINE_STAGE_DRAW_INDIRECT_BIT;
-   }
-   if (flags & graphics_api::PipelineStage::VertexInput) {
-      result |= VK_PIPELINE_STAGE_VERTEX_INPUT_BIT;
-   }
-   if (flags & graphics_api::PipelineStage::VertexShader) {
-      result |= VK_PIPELINE_STAGE_VERTEX_SHADER_BIT;
-   }
-   if (flags & graphics_api::PipelineStage::HullShader) {
-      result |= VK_PIPELINE_STAGE_TESSELLATION_CONTROL_SHADER_BIT;
-   }
-   if (flags & graphics_api::PipelineStage::DomainShader) {
-      result |= VK_PIPELINE_STAGE_TESSELLATION_EVALUATION_SHADER_BIT;
-   }
-   if (flags & graphics_api::PipelineStage::FragmentShader) {
-      result |= VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT;
-   }
-   if (flags & graphics_api::PipelineStage::EarlyZ) {
-      result |= VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT;
-   }
-   if (flags & graphics_api::PipelineStage::LateZ) {
-      result |= VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT;
-   }
-   if (flags & graphics_api::PipelineStage::AttachmentOutput) {
-      result |= VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
-   }
-   if (flags & graphics_api::PipelineStage::ComputeShader) {
-      result |= VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT;
-   }
-   if (flags & graphics_api::PipelineStage::RayGenerationShader) {
-      result |= VK_PIPELINE_STAGE_RAY_TRACING_SHADER_BIT_KHR;
-   }
-   if (flags & graphics_api::PipelineStage::MissShader) {
-      result |= VK_PIPELINE_STAGE_RAY_TRACING_SHADER_BIT_KHR;
-   }
-   if (flags & graphics_api::PipelineStage::ClosestHitShader) {
-      result |= VK_PIPELINE_STAGE_RAY_TRACING_SHADER_BIT_KHR;
-   }
-   if (flags & graphics_api::PipelineStage::AnyHitShader) {
-      result |= VK_PIPELINE_STAGE_RAY_TRACING_SHADER_BIT_KHR;
-   }
-   if (flags & graphics_api::PipelineStage::CallableShader) {
-      result |= VK_PIPELINE_STAGE_RAY_TRACING_SHADER_BIT_KHR;
-   }
-   if (flags & graphics_api::PipelineStage::Transfer) {
-      result |= VK_PIPELINE_STAGE_TRANSFER_BIT;
-   }
-   if (flags & graphics_api::PipelineStage::End) {
-      result |= VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT;
-   }
-   return result;
+
+   return h.get();
 }
 
 }// namespace
@@ -135,10 +83,14 @@ render_core::EmptyResult PipelineCache::get_compute_pipelines(const std::span<co
       if (out_pipelines[i] != nullptr)
          continue;
 
+      const auto& in_pipeline = in_pipelines[i];
+
       if (!in_pipelines[i].compute_shader.has_value())
          return std::unexpected(render_core::Status::ShaderNotFound);
 
-      auto layout = this->get_pipeline_layout(in_pipelines[i].descriptor_state, in_pipelines[i].push_constants);
+      const auto& shader_blob = engine::resource_manager().get(*in_pipelines[i].compute_shader);
+
+      auto layout = this->get_pipeline_layouts(in_pipeline.binding_blocks);
       if (!layout.has_value())
          return std::unexpected(layout.error());
 
@@ -146,7 +98,6 @@ render_core::EmptyResult PipelineCache::get_compute_pipelines(const std::span<co
          out_layouts[i] = *layout;
       }
 
-      const auto& shader_blob = engine::resource_manager().get(*in_pipelines[i].compute_shader);
       const auto spirv = find_spirv_blob(shader_blob);
 
       shader_it->sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO;
@@ -172,7 +123,7 @@ render_core::EmptyResult PipelineCache::get_compute_pipelines(const std::span<co
       ++info_it;
    }
 
-   // TODO: Use pipeline cache
+   // TODO: Use file pipeline cache
    const VkResult result = vk().create_compute_pipelines(device(), VK_NULL_HANDLE, pipeline_create_infos.size(),
                                                          pipeline_create_infos.data(), alloc_cbs(), out_pipelines.data());
    if (result != VK_SUCCESS)
@@ -181,34 +132,25 @@ render_core::EmptyResult PipelineCache::get_compute_pipelines(const std::span<co
    return render_core::OK;
 }
 
-render_core::Result<VkPipelineLayout>
-PipelineCache::get_pipeline_layout(const render_core::DescriptorState& descriptor_state,
-                                   const std::span<const render_core::PushConstantDesc> push_constants)
+
+render_core::Result<VkPipelineLayout> PipelineCache::get_pipeline_layouts(const std::span<const render_core::BindingBlockLayout> in_layouts)
 {
-   auto hash = 14 * descriptor_state.hash();
-   for (const auto& pc : push_constants) {
-      hash += 67 * pc.hash();
+   const auto hash = hash_pipeline_layout(in_layouts);
+   if (const auto it = m_pipeline_layouts.find(hash); it != m_pipeline_layouts.end()) {
+      return it->second;
    }
 
-   if (const auto it = m_pipeline_layouts.find(hash); it != m_pipeline_layouts.end())
-      return it->second;
-
-   auto desc_set_layout = this->get_descriptor_set_layout(descriptor_state);
-   if (!desc_set_layout.has_value())
-      return std::unexpected(desc_set_layout.error());
-
-   std::vector<VkPushConstantRange> pc_ranges(push_constants.size());
-   for (u32 i = 0; i < push_constants.size(); ++i) {
-      pc_ranges[i].size = push_constants[i].size;
-      pc_ranges[i].offset = 0;
-      pc_ranges[i].stageFlags = to_pipeline_stage_flags(push_constants[i].flags);
+   std::vector<VkDescriptorSetLayout> set_layouts(in_layouts.size());
+   const auto res = gs().descriptor_set_layout_cache->get_layouts(in_layouts, set_layouts);
+   if (!res.has_value()) {
+      return std::unexpected(res.error());
    }
 
    VkPipelineLayoutCreateInfo create_info{VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO};
-   create_info.setLayoutCount = 1;
-   create_info.pSetLayouts = &desc_set_layout.value();
-   create_info.pushConstantRangeCount = push_constants.size();
-   create_info.pPushConstantRanges = pc_ranges.data();
+   create_info.setLayoutCount = set_layouts.size();
+   create_info.pSetLayouts = set_layouts.data();
+   create_info.pushConstantRangeCount = 0;
+   create_info.pPushConstantRanges = nullptr;
 
    VkPipelineLayout layout;
    const VkResult result = vk().create_pipeline_layout(device(), &create_info, alloc_cbs(), &layout);
@@ -217,33 +159,6 @@ PipelineCache::get_pipeline_layout(const render_core::DescriptorState& descripto
 
    m_pipeline_layouts[hash] = layout;
 
-   return layout;
-}
-
-render_core::Result<VkDescriptorSetLayout> PipelineCache::get_descriptor_set_layout(const render_core::DescriptorState& descriptor_state)
-{
-   const auto hash = descriptor_state.hash();
-   if (const auto it = m_descriptor_set_layouts.find(hash); it != m_descriptor_set_layouts.end())
-      return it->second;
-
-   std::vector<VkDescriptorSetLayoutBinding> bindings(descriptor_state.descriptor_count);
-   for (u32 i = 0; i < descriptor_state.descriptor_count; ++i) {
-      bindings[i].binding = i;
-      bindings[i].descriptorType = to_descriptor_type(descriptor_state.descriptors[i].descriptor_type);
-      bindings[i].descriptorCount = descriptor_state.descriptors[i].descriptor_count;
-      bindings[i].stageFlags = to_pipeline_stage_flags(descriptor_state.descriptors[i].pipeline_stages);
-   }
-
-   VkDescriptorSetLayoutCreateInfo create_info{VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO};
-   create_info.bindingCount = descriptor_state.descriptor_count;
-   create_info.pBindings = bindings.data();
-
-   VkDescriptorSetLayout layout;
-   const VkResult result = vk().create_descriptor_set_layout(device(), &create_info, alloc_cbs(), &layout);
-   if (result != VK_SUCCESS)
-      return std::unexpected(map_vulkan_result((result)));
-
-   m_descriptor_set_layouts[hash] = layout;
    return layout;
 }
 

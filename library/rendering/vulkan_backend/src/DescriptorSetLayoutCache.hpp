@@ -20,6 +20,8 @@ class DescriptorSetLayoutCache
 
    render_core::EmptyResult get_layouts(std::span<const VkDescriptorSetLayoutCreateInfo> create_infos,
                                         std::span<VkDescriptorSetLayout> out_layouts);
+   render_core::EmptyResult get_layouts(std::span<const render_core::BindingBlockLayout> binding_block_layouts,
+                                        std::span<VkDescriptorSetLayout> out_layouts);
 
  private:
    std::unordered_map<LayoutCreateInfoHash, VkDescriptorSetLayout> m_cache;

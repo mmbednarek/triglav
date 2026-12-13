@@ -1,4 +1,5 @@
 core_sources = files([
+# !GENERATED
                          'include/triglav/detail/Crc.hpp',
                          'include/triglav/Array.hpp',
                          'include/triglav/ArrayMap.hpp',
@@ -10,6 +11,7 @@ core_sources = files([
                          'include/triglav/Event.hpp',
                          'include/triglav/EventManager.hpp',
                          'include/triglav/Format.hpp',
+                         'include/triglav/Hashing.hpp',
                          'include/triglav/Int.hpp',
                          'include/triglav/Logging.hpp',
                          'include/triglav/Macros.hpp',
@@ -36,6 +38,7 @@ core_sources = files([
                          'src/ResourcePathMap.cpp',
                          'src/String.cpp',
                          'src/Threading.cpp',
+# !END
                      ])
 
 core_incl = include_directories(['include', 'include/triglav'])

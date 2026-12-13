@@ -334,6 +334,9 @@ render_core::EmptyResult initialize_device(desktop::IDisplay* display)
       }
    }
 
+   VkPhysicalDeviceVulkan14Features vulkan14_features{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_4_FEATURES};
+   vulkan14_features.maintenance5 = true;
+
    VkPhysicalDeviceFeatures2 device_features{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2};
    device_features.features.sampleRateShading = true;
    device_features.features.logicOp = true;
@@ -344,6 +347,7 @@ render_core::EmptyResult initialize_device(desktop::IDisplay* display)
    device_features.features.pipelineStatisticsQuery = true;
    device_features.features.textureCompressionBC = true;
    device_features.features.tessellationShader = true;
+   vulkan14_features.pNext = &device_features;
 
    VkPhysicalDeviceVulkan13Features vulkan13_features{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES};
    vulkan13_features.dynamicRendering = true;
@@ -367,7 +371,7 @@ render_core::EmptyResult initialize_device(desktop::IDisplay* display)
 
    VkDeviceCreateInfo device_info{};
    device_info.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;
-   device_info.pNext = &device_features;
+   device_info.pNext = &vulkan14_features;
    device_info.queueCreateInfoCount = static_cast<uint32_t>(device_queue_create_infos.size());
    device_info.pQueueCreateInfos = device_queue_create_infos.data();
    device_info.enabledExtensionCount = static_cast<u32>(vulkan_device_extensions.size());

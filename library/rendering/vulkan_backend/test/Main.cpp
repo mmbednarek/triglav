@@ -1,4 +1,5 @@
 #include "triglav/Awaiter.hpp"
+#include "triglav/DeferScope.hpp"
 #include "triglav/desktop/Entrypoint.hpp"
 #include "triglav/desktop/IDisplay.hpp"
 #include "triglav/engine/Engine.hpp"
@@ -36,14 +37,17 @@ int triglav_main(InputArgs& args, IDisplay& display)
    triglav::LogManager::the().register_listener<triglav::io::StreamLogger>(triglav::io::stdout_writer());
 
    triglav::threading::ThreadPool::the().initialize(4);
+   TG_DEFER(triglav::threading::ThreadPool::the().quit())
 
    if (const auto res = triglav::vulkan_backend::initialize_backend(&display); !res.has_value())
       return EXIT_FAILURE;
+   TG_DEFER(triglav::vulkan_backend::destroy_backend())
 
    auto& device = triglav::vulkan_backend::get_device();
 
    EngineReadyAwaiter engine_awaiter(Engine::the());
    Engine::the().initialize_new(device);
+   TG_DEFER(Engine::the().destroy())
 
    std::println("Initializing engine...");
 
@@ -59,12 +63,14 @@ int triglav_main(InputArgs& args, IDisplay& display)
 
    std::array<triglav::render_core::BufferCreateInfo, 2> buffer_infos{
       triglav::render_core::BufferCreateInfo{
-         .buffer_size = 1024,
-         .usage = triglav::render_core::BufferUsage::UnorderedAccess | triglav::render_core::BufferUsage::TransferSrc,
+         .buffer_size = 16 * sizeof(triglav::u32),
+         .usage = triglav::render_core::BufferUsage::UnorderedAccess | triglav::render_core::BufferUsage::TransferSrc |
+                  triglav::render_core::BufferUsage::TransferDst,
       },
       triglav::render_core::BufferCreateInfo{
-         .buffer_size = 1024,
-         .usage = triglav::render_core::BufferUsage::Stage | triglav::render_core::BufferUsage::TransferSrc,
+         .buffer_size = 16 * sizeof(triglav::u32),
+         .usage = triglav::render_core::BufferUsage::Stage | triglav::render_core::BufferUsage::TransferSrc |
+                  triglav::render_core::BufferUsage::TransferDst,
       },
    };
 
@@ -73,21 +79,43 @@ int triglav_main(InputArgs& args, IDisplay& display)
    if (const auto res = device.create_buffers(buffer_infos, buffers); !res.has_value())
       return EXIT_FAILURE;
 
-   auto ptr_res = device.map_buffer(buffers[1]);
-   if (!ptr_res.has_value())
-      return EXIT_FAILURE;
+   {
+      auto ptr_res = device.map_buffer(buffers[1]);
+      if (!ptr_res.has_value())
+         return EXIT_FAILURE;
 
-   if (!device.unmap_buffer(buffers[1]).has_value())
-      return EXIT_FAILURE;
+      auto* buff = static_cast<triglav::u32*>(*ptr_res);
+      for (triglav::u32 i = 0; i < 16; ++i) {
+         buff[i] = i;
+      }
 
-   triglav::render_core::ShaderBinding binding{
-      .type = triglav::render_core::ShaderBindingType::StructuredBuffer,
-      .access = triglav::render_core::ResourceAccess::ReadWrite,
-      .shader_stages = triglav::render_core::ShaderStage::Compute,
-      .buffer = buffers[0],
+      if (!device.unmap_buffer(buffers[1]).has_value())
+         return EXIT_FAILURE;
+   }
+
+   std::vector resource_list{triglav::render_core::GenericResourceList{
+      .buffers = {&buffers[0], 1},
+   }};
+
+   triglav::render_core::BindingBlockCreateInfo binding_block_create_info{
+      .layout =
+         {
+            .name = "default"_name,
+            .bindings =
+               {
+                  triglav::render_core::BindingLayout{
+                     .type = triglav::render_core::ShaderBindingType::StructuredBuffer,
+                     .access = triglav::render_core::ResourceAccess::ReadWrite,
+                     .shader_stages = triglav::render_core::ShaderStage::Compute,
+                     .count = 1,
+                  },
+               },
+         },
+      .resource_list = resource_list,
    };
-   auto binding_block = device.create_binding_block({&binding, 1});
-   if (!binding_block.has_value())
+
+   triglav::render_core::BindingBlock binding_block{};
+   if (!device.create_binding_blocks({&binding_block_create_info, 1}, {&binding_block, 1}).has_value())
       return EXIT_FAILURE;
 
    triglav::render_core::JobBuilder builder;
@@ -95,9 +123,11 @@ int triglav_main(InputArgs& args, IDisplay& display)
    builder.import_buffer("out_buffer"_name, buffers[0]);
    builder.import_buffer("staging_buffer"_name, buffers[1]);
 
+   builder.copy_buffer("staging_buffer"_name, "out_buffer"_name);
+
    builder.bind_compute_shader("testing/shader/compute_test.cshader"_rc);
 
-   builder.bind_block("default"_name, *binding_block);
+   builder.bind_block("default"_name, binding_block, binding_block_create_info.layout);
 
    builder.dispatch({1, 1, 1});
 
@@ -112,13 +142,25 @@ int triglav_main(InputArgs& args, IDisplay& display)
    if (const auto res = device.execute_and_await(*job_res); !res.has_value())
       return EXIT_FAILURE;
 
+   {
+      auto ptr_res = device.map_buffer(buffers[1]);
+      if (!ptr_res.has_value())
+         return EXIT_FAILURE;
+
+      auto* buff = static_cast<triglav::u32*>(*ptr_res);
+      for (triglav::u32 i = 0; i < 16; ++i) {
+         std::print("buff[{}] = {}\n", i, buff[i]);
+      }
+
+      if (!device.unmap_buffer(buffers[1]).has_value())
+         return EXIT_FAILURE;
+   }
+
    if (const auto res = device.destroy_buffers(buffers); !res.has_value())
       return EXIT_FAILURE;
 
    testing::InitGoogleTest(&args.arg_count, const_cast<char**>(args.args));
    const auto status = RUN_ALL_TESTS();
-
-   triglav::vulkan_backend::destroy_backend();
 
    return status;
 }

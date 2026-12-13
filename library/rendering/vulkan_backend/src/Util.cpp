@@ -214,4 +214,56 @@ VkImageLayout map_shader_image_layout(const render_core::ResourceAccess res_acce
    return VK_IMAGE_LAYOUT_UNDEFINED;
 }
 
+VkShaderStageFlags map_shader_stage_flags(const render_core::ShaderStageFlags stage_flags)
+{
+   using enum render_core::ShaderStage;
+
+   VkShaderStageFlags out = 0;
+
+   if (stage_flags & Vertex) {
+      out |= VK_SHADER_STAGE_VERTEX_BIT;
+   }
+   if (stage_flags & Domain) {
+      out |= VK_SHADER_STAGE_TESSELLATION_CONTROL_BIT;
+   }
+   if (stage_flags & Hull) {
+      out |= VK_SHADER_STAGE_TESSELLATION_EVALUATION_BIT;
+   }
+   if (stage_flags & Geometry) {
+      out |= VK_SHADER_STAGE_GEOMETRY_BIT;
+   }
+   if (stage_flags & Pixel) {
+      out |= VK_SHADER_STAGE_FRAGMENT_BIT;
+   }
+   if (stage_flags & Compute) {
+      out |= VK_SHADER_STAGE_COMPUTE_BIT;
+   }
+   if (stage_flags & RayGeneration) {
+      out |= VK_SHADER_STAGE_RAYGEN_BIT_KHR;
+   }
+   if (stage_flags & AnyHit) {
+      out |= VK_SHADER_STAGE_ANY_HIT_BIT_KHR;
+   }
+   if (stage_flags & ClosestHit) {
+      out |= VK_SHADER_STAGE_CLOSEST_HIT_BIT_KHR;
+   }
+   if (stage_flags & Miss) {
+      out |= VK_SHADER_STAGE_MISS_BIT_KHR;
+   }
+   if (stage_flags & Intersection) {
+      out |= VK_SHADER_STAGE_INTERSECTION_BIT_KHR;
+   }
+   if (stage_flags & Callable) {
+      out |= VK_SHADER_STAGE_CALLABLE_BIT_KHR;
+   }
+   if (stage_flags & Task) {
+      out |= VK_SHADER_STAGE_TASK_BIT_EXT;
+   }
+   if (stage_flags & Mesh) {
+      out |= VK_SHADER_STAGE_MESH_BIT_EXT;
+   }
+
+   return out;
+}
+
 }// namespace triglav::vulkan_backend

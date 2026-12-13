@@ -48,6 +48,7 @@
    TG_PROC(vkCreatePipelineLayout, create_pipeline_layout)                  \
    TG_PROC(vkGetDeviceQueue, get_device_queue)                              \
    TG_PROC(vkQueueSubmit, queue_submit)                                     \
+   TG_PROC(vkWaitForFences, wait_for_fences)                                \
    TG_PROC(vkAllocateCommandBuffers, allocate_command_buffers)              \
    TG_PROC(vkAllocateDescriptorSets, allocate_descriptor_sets)              \
    TG_PROC(vkCreateComputePipelines, create_compute_pipelines)              \

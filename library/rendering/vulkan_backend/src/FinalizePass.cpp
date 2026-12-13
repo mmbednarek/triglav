@@ -4,7 +4,6 @@
 #include "GlobalState.hpp"
 
 #include <vulkan/vulkan.h>
-#include <vulkan/vulkan_core.h>
 
 namespace triglav::vulkan_backend {
 
@@ -24,7 +23,7 @@ void FinalizePass::visit(render_core::CommandHeader* /*position*/, const render_
    VkBufferCopy region{};
    region.srcOffset = 0;
    region.dstOffset = 0;
-   region.size = VK_WHOLE_SIZE;
+   region.size = 16 * sizeof(u32);// TODO: Fetch buffer size
 
    vk().cmd_copy_buffer(m_cmd_buffer, this->get_buffer(std::get<Name>(copy_buffer.src_buffer)),
                         this->get_buffer(std::get<Name>(copy_buffer.dst_buffer)), 1, &region);

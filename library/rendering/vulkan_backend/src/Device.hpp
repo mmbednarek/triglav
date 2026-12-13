@@ -26,8 +26,8 @@ class Device : public render_core::IDevice
                                                          std::span<render_core::Buffer> out_buffers) override;
    [[nodiscard]] render_core::EmptyResult destroy_buffers(std::span<const render_core::Buffer> buffers) override;
 
-   [[nodiscard]] render_core::Result<render_core::BindingBlock>
-   create_binding_block(std::span<const render_core::ShaderBinding> bindings) override;
+   [[nodiscard]] render_core::EmptyResult create_binding_blocks(std::span<const render_core::BindingBlockCreateInfo> create_infos,
+                                                                std::span<render_core::BindingBlock> out_blocks) override;
    [[nodiscard]] render_core::EmptyResult destroy_binding_blocks(std::span<const render_core::BindingBlock> binding_blocks) override;
 
    [[nodiscard]] render_core::Result<void*> map_buffer(render_core::Buffer buffer) override;

@@ -146,69 +146,74 @@ render_core::EmptyResult Device::destroy_buffers(const std::span<const render_co
    return ren::OK;
 }
 
-ren::Result<ren::BindingBlock> Device::create_binding_block(const std::span<const ren::ShaderBinding> bindings)
+ren::EmptyResult Device::create_binding_blocks(const std::span<const render_core::BindingBlockCreateInfo> create_infos,
+                                               const std::span<render_core::BindingBlock> out_blocks)
 {
-   std::vector<VkDescriptorSetLayoutBinding> layout_bindings{bindings.size()};
-   for (u32 i = 0; i < bindings.size(); ++i) {
-      const auto& binding = bindings[i];
-      auto& layout = layout_bindings[i];
-      layout.binding = i;
-      layout.descriptorCount = 1;
-      layout.descriptorType = map_descriptor_type(binding.type, binding.access);
-   }
+   if (create_infos.size() != out_blocks.size())
+      return std::unexpected(render_core::Status::InvalidArgument);
 
-   VkDescriptorSetLayoutCreateInfo create_info{VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO};
-   create_info.bindingCount = layout_bindings.size();
-   create_info.pBindings = layout_bindings.data();
-
-   VkDescriptorSet desc_set;
-   auto res = gs().general_descriptor_allocator->allocate_descriptor_sets({&create_info, 1}, {&desc_set, 1});
+   std::span<VkDescriptorSet> desc_sets{reinterpret_cast<VkDescriptorSet*>(out_blocks.data()), out_blocks.size()};
+   auto res = gs().general_descriptor_allocator->allocate_descriptor_sets({&create_infos[0].layout, create_infos.size()}, desc_sets);
    if (!res.has_value())
       return std::unexpected(res.error());
 
    DescriptorSetWriter set_writer(m_device);
-   for (u32 i = 0; i < bindings.size(); ++i) {
-      const auto& binding = bindings[i];
-      switch (binding.type) {
-      case render_core::ShaderBindingType::Texture2D: {
-         const auto& tex = Image::from_texture(binding.texture);
-         VkDescriptorImageInfo image_info{
-            .sampler = nullptr,
-            .imageView = tex.default_view,
-            .imageLayout = map_shader_image_layout(binding.access),
-         };
-         set_writer.write_image(i, desc_set, layout_bindings[i].descriptorType, image_info);
-         break;
-      }
-      case render_core::ShaderBindingType::SamplerState: {
-         VkDescriptorImageInfo image_info{
-            .sampler = std::bit_cast<VkSampler>(binding.sampler_state),
-            .imageView = nullptr,
-            .imageLayout = VK_IMAGE_LAYOUT_UNDEFINED,
-         };
-         set_writer.write_image(i, desc_set, layout_bindings[i].descriptorType, image_info);
-         break;
-      }
-      case render_core::ShaderBindingType::ConstantBuffer:
-         [[fallthrough]];
-      case render_core::ShaderBindingType::StructuredBuffer: {
-         VkDescriptorBufferInfo buffer_info{
-            .buffer = std::bit_cast<VkBuffer>(binding.buffer),
-            .offset = 0,
-            .range = VK_WHOLE_SIZE,
-         };
-         set_writer.write_buffer(i, desc_set, layout_bindings[i].descriptorType, buffer_info);
-         break;
-      }
-      case render_core::ShaderBindingType::AccelerationStructure:
-         assert(false && "Not supported");
-         break;
+
+   for (u32 info_id = 0; info_id < create_infos.size(); ++info_id) {
+      const auto& create_info = create_infos[info_id];
+      for (u32 resource_id = 0; resource_id < create_info.resource_list.size(); ++resource_id) {
+         const auto& binding_layout = create_info.layout.bindings[resource_id];
+         const auto& resource_list = create_info.resource_list[resource_id];
+         switch (binding_layout.type) {
+         case render_core::ShaderBindingType::Texture2D: {
+            const auto image_layout = map_shader_image_layout(binding_layout.access);
+            std::vector<VkDescriptorImageInfo> image_infos(resource_list.textures.size());
+            for (u32 tid = 0; tid < resource_list.textures.size(); ++tid) {
+               auto& info = image_infos[tid];
+               info.sampler = VK_NULL_HANDLE;
+               info.imageView = Image::from_texture(resource_list.textures[0]).default_view;
+               info.imageLayout = image_layout;
+            }
+            set_writer.write_images(resource_id, desc_sets[info_id], map_descriptor_type(binding_layout.type, binding_layout.access),
+                                    image_infos);
+            break;
+         }
+         case render_core::ShaderBindingType::SamplerState: {
+            std::vector<VkDescriptorImageInfo> image_infos(resource_list.textures.size());
+            for (u32 sid = 0; sid < resource_list.textures.size(); ++sid) {
+               auto& info = image_infos[sid];
+               info.sampler = std::bit_cast<VkSampler>(resource_list.sampler_states[sid]);
+               info.imageView = VK_NULL_HANDLE;
+               info.imageLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+            }
+            set_writer.write_images(resource_id, desc_sets[info_id], map_descriptor_type(binding_layout.type, binding_layout.access),
+                                    image_infos);
+            break;
+         }
+         case render_core::ShaderBindingType::ConstantBuffer:
+            [[fallthrough]];
+         case render_core::ShaderBindingType::StructuredBuffer: {
+            std::vector<VkDescriptorBufferInfo> buffer_infos(resource_list.buffers.size());
+            for (u32 bid = 0; bid < resource_list.buffers.size(); ++bid) {
+               auto& info = buffer_infos[bid];
+               info.buffer = std::bit_cast<VkBuffer>(resource_list.buffers[bid]);
+               info.offset = 0;
+               info.range = VK_WHOLE_SIZE;
+            }
+            set_writer.write_buffers(resource_id, desc_sets[info_id], map_descriptor_type(binding_layout.type, binding_layout.access),
+                                     buffer_infos);
+            break;
+         }
+         case render_core::ShaderBindingType::AccelerationStructure:
+            assert(false && "Not supported");
+            break;
+         }
       }
    }
 
    set_writer.finalize();
 
-   return ren::BindingBlock{std::bit_cast<uintptr_t>(desc_set)};
+   return ren::OK;
 }
 
 ren::EmptyResult Device::destroy_binding_blocks(std::span<const ren::BindingBlock> /*binding_blocks*/)
@@ -287,14 +292,16 @@ render_core::EmptyResult Device::execute_and_await(const render_core::JobHandle 
 
    VkFenceCreateInfo fence_info{VK_STRUCTURE_TYPE_FENCE_CREATE_INFO};
    VkFence fence;
-   VkResult result = vk().create_fence(device(), &fence_info, alloc_cbs(), &fence);
+   VkResult result = vk().create_fence(m_device, &fence_info, alloc_cbs(), &fence);
    if (result != VK_SUCCESS)
       return std::unexpected(map_vulkan_result(result));
 
    auto queue_access = gs().queue_manager->next_graphics_queue().access();
    result = vk().queue_submit(*queue_access, 1, &submit_info, fence);
 
-   vk().destroy_fence(device(), fence, alloc_cbs());
+   vk().wait_for_fences(m_device, 1, &fence, VK_TRUE, 1000000);
+
+   vk().destroy_fence(m_device, fence, alloc_cbs());
 
    if (result != VK_SUCCESS)
       return std::unexpected(map_vulkan_result(result));

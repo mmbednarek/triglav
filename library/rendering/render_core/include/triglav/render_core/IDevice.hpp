@@ -18,7 +18,8 @@ class IDevice
    [[nodiscard]] virtual EmptyResult create_buffers(std::span<const BufferCreateInfo> create_infos, std::span<Buffer> out_buffers) = 0;
    [[nodiscard]] virtual EmptyResult destroy_buffers(std::span<const Buffer> buffers) = 0;
 
-   [[nodiscard]] virtual Result<BindingBlock> create_binding_block(std::span<const ShaderBinding> bindings) = 0;
+   [[nodiscard]] virtual EmptyResult create_binding_blocks(std::span<const BindingBlockCreateInfo> create_infos,
+                                                           std::span<BindingBlock> out_blocks) = 0;
    [[nodiscard]] virtual EmptyResult destroy_binding_blocks(std::span<const BindingBlock> binding_blocks) = 0;
 
    [[nodiscard]] virtual Result<void*> map_buffer(Buffer buffer) = 0;

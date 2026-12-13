@@ -72,6 +72,65 @@ struct VertexLayout
    [[nodiscard]] PipelineHash hash() const;
 };
 
+enum class ShaderStage
+{
+   None = 0,
+   Vertex = (1 << 0),
+   Domain = (1 << 1),
+   Hull = (1 << 2),
+   Geometry = (1 << 3),
+   Pixel = (1 << 4),
+   Compute = (1 << 5),
+   RayGeneration = (1 << 6),
+   AnyHit = (1 << 7),
+   ClosestHit = (1 << 8),
+   Miss = (1 << 9),
+   Intersection = (1 << 10),
+   Callable = (1 << 11),
+   Task = (1 << 12),
+   Mesh = (1 << 13),
+   MaxValue,
+
+   Fragment = Pixel,
+};
+
+TRIGLAV_DECL_FLAGS(ShaderStage)
+
+enum class ResourceAccess
+{
+   None = 0,
+   Read = (1 << 0),
+   Write = (1 << 1),
+
+   ReadWrite = Read | Write,
+};
+
+TRIGLAV_DECL_FLAGS(ResourceAccess)
+
+enum class ShaderBindingType
+{
+   Texture2D,
+   SamplerState,
+   ConstantBuffer,
+   StructuredBuffer,
+   AccelerationStructure,
+};
+
+struct BindingLayout
+{
+   Name name;
+   ShaderBindingType type;
+   ResourceAccess access;
+   ShaderStageFlags shader_stages;
+   u32 count;
+};
+
+struct BindingBlockLayout
+{
+   Name name;
+   std::vector<BindingLayout> bindings;
+};
+
 struct PushConstantDesc
 {
    graphics_api::PipelineStageFlags flags;
@@ -104,6 +163,7 @@ struct ComputePipelineState
 {
    std::optional<ComputeShaderName> compute_shader;
    DescriptorState descriptor_state;
+   std::vector<BindingBlockLayout> binding_blocks;
    std::vector<PushConstantDesc> push_constants;
 
    [[nodiscard]] PipelineHash hash() const;
@@ -185,17 +245,6 @@ struct TextureBarrier
    u32 mip_level_count{1};
 };
 
-enum class ResourceAccess
-{
-   None = 0,
-   Read = (1 << 0),
-   Write = (1 << 1),
-
-   ReadWrite = Read | Write,
-};
-
-TRIGLAV_DECL_FLAGS(ResourceAccess)
-
 enum class Status
 {
    Success,
@@ -216,29 +265,6 @@ using EmptyResult = Result<std::monostate>;
 
 constexpr EmptyResult OK = EmptyResult{};
 
-enum class ShaderStage
-{
-   None = 0,
-   Vertex = (1 << 0),
-   Domain = (1 << 1),
-   Hull = (1 << 2),
-   Geometry = (1 << 3),
-   Pixel = (1 << 4),
-   Compute = (1 << 5),
-   RayGeneration = (1 << 6),
-   AnyHit = (1 << 7),
-   ClosestHit = (1 << 8),
-   Miss = (1 << 9),
-   Intersection = (1 << 10),
-   Callable = (1 << 11),
-   Task = (1 << 12),
-   Mesh = (1 << 13),
-   MaxValue,
-
-   Fragment = Pixel,
-};
-
-TRIGLAV_DECL_FLAGS(ShaderStage)
 
 enum class TextureUsage
 {
@@ -313,26 +339,20 @@ enum class Backend
    Metal,
 };
 
-enum class ShaderBindingType
+struct GenericResourceList
 {
-   Texture2D,
-   SamplerState,
-   ConstantBuffer,
-   StructuredBuffer,
-   AccelerationStructure,
-};
-
-struct ShaderBinding
-{
-   ShaderBindingType type;
-   ResourceAccess access;
-   ShaderStageFlags shader_stages;
    union
    {
-      Buffer buffer;
-      Texture texture;
-      SamplerState sampler_state;
+      std::span<Buffer> buffers;
+      std::span<Texture> textures;
+      std::span<SamplerState> sampler_states;
    };
+};
+
+struct BindingBlockCreateInfo
+{
+   BindingBlockLayout layout;
+   std::span<GenericResourceList> resource_list;
 };
 
 struct BindingBlock

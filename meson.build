@@ -24,6 +24,7 @@ if meson.get_compiler('cpp').get_id() == 'msvc'
 else
   add_project_arguments('-Wno-missing-field-initializers', language : 'cpp')
   add_project_arguments('-Wno-missing-braces', language : 'cpp')
+  add_project_arguments('-Wno-c2y-extensions', language : 'cpp')
 endif
 
 if host_machine.system() == 'windows' and meson.get_compiler('cpp').get_id() == 'gcc'

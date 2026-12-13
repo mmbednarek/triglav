@@ -12,7 +12,10 @@ class DescriptorAllocator
  public:
    DescriptorAllocator() = default;
 
-   render_core::EmptyResult allocate_descriptor_sets(std::span<const VkDescriptorSetLayoutCreateInfo>, std::span<VkDescriptorSet> out_sets);
+   render_core::EmptyResult allocate_descriptor_sets(std::span<const VkDescriptorSetLayoutCreateInfo> layout_create_infos,
+                                                     std::span<VkDescriptorSet> out_sets);
+   render_core::EmptyResult allocate_descriptor_sets(std::span<const render_core::BindingBlockLayout> block_layouts,
+                                                     std::span<VkDescriptorSet> out_sets);
    void reset();
 
  private:

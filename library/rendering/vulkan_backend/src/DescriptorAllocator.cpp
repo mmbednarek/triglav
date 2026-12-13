@@ -67,6 +67,41 @@ DescriptorAllocator::allocate_descriptor_sets(const std::span<const VkDescriptor
    return render_core::OK;
 }
 
+render_core::EmptyResult DescriptorAllocator::allocate_descriptor_sets(const std::span<const render_core::BindingBlockLayout> block_layouts,
+                                                                       const std::span<VkDescriptorSet> out_sets)
+{
+   std::vector<VkDescriptorSetLayout> layouts(block_layouts.size());
+
+   if (const auto res = gs().descriptor_set_layout_cache->get_layouts(block_layouts, layouts); !res.has_value())
+      return res;
+
+   auto pool = this->acquire_pool();
+   if (!pool.has_value())
+      return std::unexpected(pool.error());
+
+   VkDescriptorSetAllocateInfo allocate_info{VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO};
+   allocate_info.descriptorPool = *pool;
+   allocate_info.descriptorSetCount = layouts.size();
+   allocate_info.pSetLayouts = layouts.data();
+
+   VkResult res = vk().allocate_descriptor_sets(device(), &allocate_info, out_sets.data());
+   while (res == VK_ERROR_OUT_OF_POOL_MEMORY || res == VK_ERROR_FRAGMENTED_POOL) {
+      m_used_pools.emplace_back(m_active_pool);
+      m_active_pool = nullptr;
+      if (m_current_max_descriptor_count == MAX_DESCRIPTOR_COUNT)
+         return std::unexpected(render_core::Status::OutOfDeviceMemory);
+
+      m_current_max_descriptor_count *= 2;
+      pool = this->acquire_pool();
+      if (!pool.has_value())
+         return std::unexpected(pool.error());
+
+      res = vk().allocate_descriptor_sets(device(), &allocate_info, out_sets.data());
+   }
+
+   return render_core::OK;
+}
+
 void DescriptorAllocator::reset()
 {
    for (const auto pool : m_used_pools) {

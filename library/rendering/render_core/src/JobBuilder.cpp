@@ -34,9 +34,9 @@ void JobBuilder::bind_vertex_layout(const VertexLayout& layout)
    m_context.cmd_list.append_command<detail::cmd::BindVertexLayout>({layout});
 }
 
-void JobBuilder::bind_block(Name block_name, BindingBlock block)
+void JobBuilder::bind_block(Name block_name, BindingBlock block, const BindingBlockLayout& layout)
 {
-   m_context.cmd_list.append_command<detail::cmd::BindBindingBlock>({block_name, block});
+   m_context.cmd_list.append_command<detail::cmd::BindBindingBlock>({block_name, block, layout});
 }
 
 void JobBuilder::dispatch(const Vector3i dimensions)

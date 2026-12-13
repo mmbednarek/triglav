@@ -17,7 +17,7 @@ class JobBuilder
    void bind_texture(Name shader_property, Name texture, ResourceAccessFlags resource_access);
    void bind_buffer(Name shader_property, Name buffer);
    void bind_vertex_layout(const VertexLayout& layout);
-   void bind_block(Name block_name, BindingBlock block);
+   void bind_block(Name block_name, BindingBlock block, const BindingBlockLayout& layout);
    void dispatch(Vector3i dimensions);
    void copy_buffer(Name source_buffer, Name dest_buffer);
 

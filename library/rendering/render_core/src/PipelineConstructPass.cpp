@@ -52,6 +52,10 @@ void PipelineConstructPass::visit(CommandList::Node* node, const detail::cmd::Bi
 
 void PipelineConstructPass::visit(CommandList::Node* node, const detail::cmd::Dispatch& /*dispatch*/)
 {
+   for (const auto& binding : m_pending_bindings) {
+      m_comp_state.binding_blocks.emplace_back(binding.layout);
+   }
+
    m_cmd_list.insert_before<detail::cmd::BindComputePipeline>(node, detail::cmd::BindComputePipeline{
                                                                        .pso = m_comp_state,
                                                                     });
