@@ -14,10 +14,9 @@ using render_core::Format;
 
 engine::SystemRegisterer TERRAIN_RENDERER_REGISTERER{{
    .constructor = [](world::Level& /*level*/) -> std::unique_ptr<world::ISystem> { return std::make_unique<TerrainRenderer>(); },
-   .components =
-      std::vector<Name>{
-         "triglav::world::TerrainComponent"_name,
-      },
+   .components = std::vector<Name>{
+      "triglav::world::TerrainComponent"_name,
+   },
 }};
 
 namespace {

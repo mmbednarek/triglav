@@ -20,14 +20,12 @@ namespace triglav::meta {
          .role_flags = ::triglav::meta::MemberRole::Property,                        \
          .name = ::triglav::make_name_id("self"),                                    \
          .identifier = "self",                                                       \
-         .property =                                                                 \
-            {                                                                        \
-               .type_name = ::triglav::make_name_id(TG_STRING(prim_name)),           \
-               .offset =                                                             \
-                  {                                                                  \
-                     .offset = 0,                                                    \
-                  },                                                                 \
+         .property = {                                                               \
+            .type_name = ::triglav::make_name_id(TG_STRING(prim_name)),              \
+            .offset = {                                                              \
+               .offset = 0,                                                          \
             },                                                                       \
+         },                                                                          \
       },                                                                             \
    };                                                                                \
    static ::triglav::meta::TypeRegisterer TG_CONCAT(TG_META_REGISTERER_, prim_iden){ \

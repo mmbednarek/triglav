@@ -38,11 +38,10 @@ engine::SystemRegisterer BINDLESS_SCENE_REGISTERER{{
    .constructor = [](world::Level& level) -> std::unique_ptr<world::ISystem> {
       return std::make_unique<BindlessScene>(*engine::the().gfx_device(), engine::the().resource_manager(), level);
    },
-   .components =
-      std::vector<Name>{
-         "triglav::Transform3D"_name,
-         "triglav::world::Mesh"_name,
-      },
+   .components = std::vector<Name>{
+      "triglav::Transform3D"_name,
+      "triglav::world::Mesh"_name,
+   },
 }};
 
 class DrawCallUpdateWriter

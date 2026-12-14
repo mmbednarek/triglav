@@ -486,46 +486,42 @@ concept HasMetaName = requires() {
 #define TG_META_JOIN_IDEN(x, y) TG_CONCAT(x, TG_CONCAT(_N_, y))
 #define TG_META_GET_LAST(x, y) y
 
-#define TG_META_CLASS_BEGIN                                                                                             \
-   std::array TG_CONCAT(TG_META_MEMBERS_, TG_TYPE(TG_META_JOIN_IDEN))                                                   \
-   {                                                                                                                    \
-      ::triglav::meta::Member{                                                                                          \
-         .role_flags = ::triglav::meta::MemberRole::Function,                                                           \
-         .name = ::triglav::make_name_id("destroy"),                                                                    \
-         .identifier = "destroy",                                                                                       \
-         .function =                                                                                                    \
-            {                                                                                                           \
-               .pointer = reinterpret_cast<void*>(                                                                      \
-                  +[](void* handle) { static_cast<TG_TYPE(TG_META_JOIN_NS)*>(handle)->~TG_TYPE(TG_META_GET_LAST)(); }), \
-            },                                                                                                          \
-      },                                                                                                                \
-         ::triglav::meta::Member{                                                                                       \
-            .role_flags = ::triglav::meta::MemberRole::Function,                                                        \
-            .name = ::triglav::make_name_id("copy"),                                                                    \
-            .identifier = "copy",                                                                                       \
-            .function =                                                                                                 \
-               {                                                                                                        \
-                  .pointer = reinterpret_cast<void*>(+[](void* handle) -> void* {                                       \
-                     if constexpr (std::copyable<TG_TYPE(TG_META_JOIN_NS)>) {                                           \
-                        return new TG_TYPE(TG_META_JOIN_NS)(*static_cast<const TG_TYPE(TG_META_JOIN_NS)*>(handle));     \
-                     } else {                                                                                           \
-                        return nullptr;                                                                                 \
-                     }                                                                                                  \
-                  }),                                                                                                   \
-               },                                                                                                       \
-         },                                                                                                             \
-         ::triglav::meta::Member{                                                                                       \
-            .role_flags = ::triglav::meta::MemberRole::Property,                                                        \
-            .name = ::triglav::make_name_id("self"),                                                                    \
-            .identifier = "self",                                                                                       \
-            .property =                                                                                                 \
-               {                                                                                                        \
-                  .type_name = ::triglav::make_name_id(TG_STRING(TG_TYPE(TG_META_JOIN_NS))),                            \
-                  .offset =                                                                                             \
-                     {                                                                                                  \
-                        .offset = 0,                                                                                    \
-                     },                                                                                                 \
-               },                                                                                                       \
+#define TG_META_CLASS_BEGIN                                                                                          \
+   std::array TG_CONCAT(TG_META_MEMBERS_, TG_TYPE(TG_META_JOIN_IDEN))                                                \
+   {                                                                                                                 \
+      ::triglav::meta::Member{                                                                                       \
+         .role_flags = ::triglav::meta::MemberRole::Function,                                                        \
+         .name = ::triglav::make_name_id("destroy"),                                                                 \
+         .identifier = "destroy",                                                                                    \
+         .function = {                                                                                               \
+            .pointer = reinterpret_cast<void*>(                                                                      \
+               +[](void* handle) { static_cast<TG_TYPE(TG_META_JOIN_NS)*>(handle)->~TG_TYPE(TG_META_GET_LAST)(); }), \
+         },                                                                                                          \
+      },                                                                                                             \
+         ::triglav::meta::Member{                                                                                    \
+            .role_flags = ::triglav::meta::MemberRole::Function,                                                     \
+            .name = ::triglav::make_name_id("copy"),                                                                 \
+            .identifier = "copy",                                                                                    \
+            .function = {                                                                                            \
+               .pointer = reinterpret_cast<void*>(+[](void* handle) -> void* {                                       \
+                  if constexpr (std::copyable<TG_TYPE(TG_META_JOIN_NS)>) {                                           \
+                     return new TG_TYPE(TG_META_JOIN_NS)(*static_cast<const TG_TYPE(TG_META_JOIN_NS)*>(handle));     \
+                  } else {                                                                                           \
+                     return nullptr;                                                                                 \
+                  }                                                                                                  \
+               }),                                                                                                   \
+            },                                                                                                       \
+         },                                                                                                          \
+         ::triglav::meta::Member{                                                                                    \
+            .role_flags = ::triglav::meta::MemberRole::Property,                                                     \
+            .name = ::triglav::make_name_id("self"),                                                                 \
+            .identifier = "self",                                                                                    \
+            .property = {                                                                                            \
+               .type_name = ::triglav::make_name_id(TG_STRING(TG_TYPE(TG_META_JOIN_NS))),                            \
+               .offset = {                                                                                           \
+                  .offset = 0,                                                                                       \
+               },                                                                                                    \
+            },                                                                                                       \
          },
 
 #define TG_META_CLASS_END                                                                             \
@@ -552,72 +548,65 @@ concept HasMetaName = requires() {
 #define TG_META_PASSED_ARGS_CB(index, type_name) TG_CONCAT(arg, index)
 #define TG_META_PASSED_ARGS(...) TG_FOR_EACH(TG_META_PASSED_ARGS_CB, __VA_ARGS__)
 
-#define TG_META_METHOD(method_name, ...)                                                                         \
-   ::triglav::meta::Member{                                                                                      \
-      .role_flags = ::triglav::meta::MemberRole::Function,                                                       \
-      .name = ::triglav::make_name_id(#method_name),                                                             \
-      .identifier = #method_name,                                                                                \
-      .function =                                                                                                \
-         {                                                                                                       \
-            .pointer = reinterpret_cast<void*>(+[](void* handle __VA_OPT__(, ) TG_META_FUNC_ARGS(__VA_ARGS__)) { \
-               static_cast<TG_TYPE(TG_META_JOIN_NS)*>(handle)->method_name(TG_META_PASSED_ARGS(__VA_ARGS__));    \
-            }),                                                                                                  \
-         },                                                                                                      \
+#define TG_META_METHOD(method_name, ...)                                                                      \
+   ::triglav::meta::Member{                                                                                   \
+      .role_flags = ::triglav::meta::MemberRole::Function,                                                    \
+      .name = ::triglav::make_name_id(#method_name),                                                          \
+      .identifier = #method_name,                                                                             \
+      .function = {                                                                                           \
+         .pointer = reinterpret_cast<void*>(+[](void* handle __VA_OPT__(, ) TG_META_FUNC_ARGS(__VA_ARGS__)) { \
+            static_cast<TG_TYPE(TG_META_JOIN_NS)*>(handle)->method_name(TG_META_PASSED_ARGS(__VA_ARGS__));    \
+         }),                                                                                                  \
+      },                                                                                                      \
    },
 
-#define TG_META_METHOD_R(method_name, ret_type, ...)                                                                         \
-   ::triglav::meta::Member{                                                                                                  \
-      .role_flags = ::triglav::meta::MemberRole::Function,                                                                   \
-      .name = ::triglav::make_name_id(#method_name),                                                                         \
-      .identifier = #method_name,                                                                                            \
-      .function =                                                                                                            \
-         {                                                                                                                   \
-            .pointer = reinterpret_cast<void*>(+[](void* handle __VA_OPT__(, ) TG_META_FUNC_ARGS(__VA_ARGS__)) -> ret_type { \
-               return static_cast<TG_TYPE(TG_META_JOIN_NS)*>(handle)->method_name(TG_META_PASSED_ARGS(__VA_ARGS__));         \
-            }),                                                                                                              \
-         },                                                                                                                  \
+#define TG_META_METHOD_R(method_name, ret_type, ...)                                                                      \
+   ::triglav::meta::Member{                                                                                               \
+      .role_flags = ::triglav::meta::MemberRole::Function,                                                                \
+      .name = ::triglav::make_name_id(#method_name),                                                                      \
+      .identifier = #method_name,                                                                                         \
+      .function = {                                                                                                       \
+         .pointer = reinterpret_cast<void*>(+[](void* handle __VA_OPT__(, ) TG_META_FUNC_ARGS(__VA_ARGS__)) -> ret_type { \
+            return static_cast<TG_TYPE(TG_META_JOIN_NS)*>(handle)->method_name(TG_META_PASSED_ARGS(__VA_ARGS__));         \
+         }),                                                                                                              \
+      },                                                                                                                  \
    },
 
-#define TG_META_PROPERTY_STR(property_name, property_string, property_type)    \
-   ::triglav::meta::Member{                                                    \
-      .role_flags = ::triglav::meta::MemberRole::Property,                     \
-      .name = ::triglav::make_name_id(property_string),                        \
-      .identifier = property_string,                                           \
-      .property =                                                              \
-         {                                                                     \
-            .type_name = ::triglav::make_name_id(TG_STRING(property_type)),    \
-            .offset =                                                          \
-               {                                                               \
-                  .offset = offsetof(TG_TYPE(TG_META_JOIN_NS), property_name), \
-               },                                                              \
-         },                                                                    \
+#define TG_META_PROPERTY_STR(property_name, property_string, property_type) \
+   ::triglav::meta::Member{                                                 \
+      .role_flags = ::triglav::meta::MemberRole::Property,                  \
+      .name = ::triglav::make_name_id(property_string),                     \
+      .identifier = property_string,                                        \
+      .property = {                                                         \
+         .type_name = ::triglav::make_name_id(TG_STRING(property_type)),    \
+         .offset = {                                                        \
+            .offset = offsetof(TG_TYPE(TG_META_JOIN_NS), property_name),    \
+         },                                                                 \
+      },                                                                    \
    },
 
 #define TG_META_PROPERTY(property_name, property_type) TG_META_PROPERTY_STR(property_name, TG_STRING(property_name), property_type)
 
-#define TG_META_OPTIONAL_PROPERTY_STR(property_name, property_string, property_type)                                 \
-   ::triglav::meta::Member{                                                                                          \
-      .role_flags = ::triglav::meta::MemberRole::Property | ::triglav::meta::MemberRole::Optional,                   \
-      .name = ::triglav::make_name_id(property_string),                                                              \
-      .identifier = property_string,                                                                                 \
-      .property =                                                                                                    \
-         {                                                                                                           \
-            .type_name = ::triglav::make_name_id(TG_STRING(property_type)),                                          \
-            .optional = {                                                                                            \
-               .has_value = [](void* handle) -> bool {                                                               \
-                  return static_cast<TG_TYPE(TG_META_JOIN_NS)*>(handle)->property_name.has_value();                  \
-               },                                                                                                    \
-               .get = [](void* handle) -> void* {                                                                    \
-                  auto& opt = static_cast<TG_TYPE(TG_META_JOIN_NS)*>(handle)->property_name;                         \
-                  if (!opt.has_value()) {                                                                            \
-                     opt.emplace();                                                                                  \
-                  }                                                                                                  \
-                  return &opt.value();                                                                               \
-               },                                                                                                    \
-               .reset = [](void* handle) { static_cast<TG_TYPE(TG_META_JOIN_NS)*>(handle)->property_name.reset(); }, \
-            },                                                                                                       \
-                                                                                                                     \
-         },                                                                                                          \
+#define TG_META_OPTIONAL_PROPERTY_STR(property_name, property_string, property_type)                                                     \
+   ::triglav::meta::Member{                                                                                                              \
+      .role_flags = ::triglav::meta::MemberRole::Property | ::triglav::meta::MemberRole::Optional,                                       \
+      .name = ::triglav::make_name_id(property_string),                                                                                  \
+      .identifier = property_string,                                                                                                     \
+      .property = {                                                                                                                      \
+         .type_name = ::triglav::make_name_id(TG_STRING(property_type)),                                                                 \
+         .optional = {                                                                                                                   \
+            .has_value = [](void* handle) -> bool { return static_cast<TG_TYPE(TG_META_JOIN_NS)*>(handle)->property_name.has_value(); }, \
+            .get = [](void* handle) -> void* {                                                                                           \
+               auto& opt = static_cast<TG_TYPE(TG_META_JOIN_NS)*>(handle)->property_name;                                                \
+               if (!opt.has_value()) {                                                                                                   \
+                  opt.emplace();                                                                                                         \
+               }                                                                                                                         \
+               return &opt.value();                                                                                                      \
+            },                                                                                                                           \
+            .reset = [](void* handle) { static_cast<TG_TYPE(TG_META_JOIN_NS)*>(handle)->property_name.reset(); },                        \
+         },                                                                                                                              \
+                                                                                                                                         \
+      },                                                                                                                                 \
    },
 
 #define TG_META_OPTIONAL_PROPERTY(property_name, property_type) \
@@ -625,54 +614,50 @@ concept HasMetaName = requires() {
 
 #define TG_PROPERTY_TYPE(class, property) std::decay_t<decltype(static_cast<class*>(nullptr)->property)>
 
-#define TG_META_ARRAY_PROPERTY_STR(property_name, property_string, property_type)                                                          \
-   ::triglav::meta::Member{                                                                                                                \
-      .role_flags = ::triglav::meta::MemberRole::Property | ::triglav::meta::MemberRole::Array,                                            \
-      .name = ::triglav::make_name_id(property_string),                                                                                    \
-      .identifier = property_string,                                                                                                       \
-      .property =                                                                                                                          \
-         {                                                                                                                                 \
-            .type_name = ::triglav::make_name_id(TG_STRING(property_type)),                                                                \
-            .array = {                                                                                                                     \
-               .count = [](void* handle) -> size_t { return static_cast<const TG_TYPE(TG_META_JOIN_NS)*>(handle)->property_name.size(); }, \
-               .get_n = [](void* handle, size_t index) -> void* {                                                                          \
-                  return &static_cast<TG_TYPE(TG_META_JOIN_NS)*>(handle)->property_name.at(index);                                         \
-               },                                                                                                                          \
-               .set_n =                                                                                                                    \
-                  [](void* handle, size_t index, const void* value) {                                                                      \
-                     static_cast<TG_TYPE(TG_META_JOIN_NS)*>(handle)->property_name.at(index) = *static_cast<const property_type*>(value);  \
-                  },                                                                                                                       \
-               .append = [](void* handle) -> void* {                                                                                       \
-                  if constexpr (::triglav::HasPushBack<TG_PROPERTY_TYPE(TG_TYPE(TG_META_JOIN_NS), property_name), property_type>) {        \
-                     auto& arr = static_cast<TG_TYPE(TG_META_JOIN_NS)*>(handle)->property_name;                                            \
-                     arr.push_back(property_type{});                                                                                       \
-                     return &arr.at(arr.size() - 1);                                                                                       \
-                  } else {                                                                                                                 \
-                     return nullptr;                                                                                                       \
-                  }                                                                                                                        \
-               },                                                                                                                          \
-            },                                                                                                                             \
-         },                                                                                                                                \
+#define TG_META_ARRAY_PROPERTY_STR(property_name, property_string, property_type)                                                       \
+   ::triglav::meta::Member{                                                                                                             \
+      .role_flags = ::triglav::meta::MemberRole::Property | ::triglav::meta::MemberRole::Array,                                         \
+      .name = ::triglav::make_name_id(property_string),                                                                                 \
+      .identifier = property_string,                                                                                                    \
+      .property = {                                                                                                                     \
+         .type_name = ::triglav::make_name_id(TG_STRING(property_type)),                                                                \
+         .array = {                                                                                                                     \
+            .count = [](void* handle) -> size_t { return static_cast<const TG_TYPE(TG_META_JOIN_NS)*>(handle)->property_name.size(); }, \
+            .get_n = [](void* handle, size_t index) -> void* {                                                                          \
+               return &static_cast<TG_TYPE(TG_META_JOIN_NS)*>(handle)->property_name.at(index);                                         \
+            },                                                                                                                          \
+            .set_n = [](void* handle, size_t index, const void* value) {                                                                \
+               static_cast<TG_TYPE(TG_META_JOIN_NS)*>(handle)->property_name.at(index) = *static_cast<const property_type*>(value);     \
+            },                                                                                                                          \
+            .append = [](void* handle) -> void* {                                                                                       \
+               if constexpr (::triglav::HasPushBack<TG_PROPERTY_TYPE(TG_TYPE(TG_META_JOIN_NS), property_name), property_type>) {        \
+                  auto& arr = static_cast<TG_TYPE(TG_META_JOIN_NS)*>(handle)->property_name;                                            \
+                  arr.push_back(property_type{});                                                                                       \
+                  return &arr.at(arr.size() - 1);                                                                                       \
+               } else {                                                                                                                 \
+                  return nullptr;                                                                                                       \
+               }                                                                                                                        \
+            },                                                                                                                          \
+         },                                                                                                                             \
+      },                                                                                                                                \
    },
 
 #define TG_META_ARRAY_PROPERTY(property_name, property_type) \
    TG_META_ARRAY_PROPERTY_STR(property_name, TG_STRING(property_name), property_type)
 
-#define TG_META_INDIRECT(property_name, property_type)                                                                    \
-   ::triglav::meta::Member{                                                                                               \
-      .role_flags = ::triglav::meta::MemberRole::Indirect | ::triglav::meta::MemberRole::Property,                        \
-      .name = ::triglav::make_name_id(#property_name),                                                                    \
-      .identifier = #property_name,                                                                                       \
-      .property = {.type_name = ::triglav::make_name_id(TG_STRING(property_type)),                                        \
-                   .indirect =                                                                                            \
-                      {                                                                                                   \
-                         .get = reinterpret_cast<void*>(+[](void* handle) -> property_type {                              \
-                            return static_cast<TG_TYPE(TG_META_JOIN_NS)*>(handle)->property_name();                       \
-                         }),                                                                                              \
-                         .set = reinterpret_cast<void*>(+[](void* handle, property_type value) {                          \
-                            return static_cast<TG_TYPE(TG_META_JOIN_NS)*>(handle)->TG_CONCAT(set_, property_name)(value); \
-                         }),                                                                                              \
-                      }},                                                                                                 \
+#define TG_META_INDIRECT(property_name, property_type)                                                                                    \
+   ::triglav::meta::Member{                                                                                                               \
+      .role_flags = ::triglav::meta::MemberRole::Indirect | ::triglav::meta::MemberRole::Property,                                        \
+      .name = ::triglav::make_name_id(#property_name),                                                                                    \
+      .identifier = #property_name,                                                                                                       \
+      .property = {.type_name = ::triglav::make_name_id(TG_STRING(property_type)),                                                        \
+                   .indirect = {                                                                                                          \
+                      .get = reinterpret_cast<void*>(                                                                                     \
+                         +[](void* handle) -> property_type { return static_cast<TG_TYPE(TG_META_JOIN_NS)*>(handle)->property_name(); }), \
+                      .set = reinterpret_cast<void*>(+[](void* handle, property_type value) {                                             \
+                         return static_cast<TG_TYPE(TG_META_JOIN_NS)*>(handle)->TG_CONCAT(set_, property_name)(value);                    \
+                      }),                                                                                                                 \
+                   }},                                                                                                                    \
    },
 
 #define TG_META_INDIRECT_REF(property_name, property_type)                                                                       \
@@ -682,33 +667,30 @@ concept HasMetaName = requires() {
       .name = ::triglav::make_name_id(#property_name),                                                                           \
       .identifier = #property_name,                                                                                              \
       .property = {.type_name = ::triglav::make_name_id(TG_STRING(property_type)),                                               \
-                   .indirect =                                                                                                   \
-                      {                                                                                                          \
-                         .get = reinterpret_cast<void*>(+[](void* handle) -> const void* {                                       \
-                            return static_cast<const void*>(&static_cast<TG_TYPE(TG_META_JOIN_NS)*>(handle)->property_name());   \
-                         }),                                                                                                     \
-                         .set = reinterpret_cast<void*>(+[](void* handle, const void* value) {                                   \
-                            return static_cast<TG_TYPE(TG_META_JOIN_NS)*>(handle)->TG_CONCAT(set_, property_name)(               \
-                               *static_cast<const property_type*>(value));                                                       \
-                         }),                                                                                                     \
-                      }},                                                                                                        \
+                   .indirect = {                                                                                                 \
+                      .get = reinterpret_cast<void*>(+[](void* handle) -> const void* {                                          \
+                         return static_cast<const void*>(&static_cast<TG_TYPE(TG_META_JOIN_NS)*>(handle)->property_name());      \
+                      }),                                                                                                        \
+                      .set = reinterpret_cast<void*>(+[](void* handle, const void* value) {                                      \
+                         return static_cast<TG_TYPE(TG_META_JOIN_NS)*>(handle)->TG_CONCAT(set_, property_name)(                  \
+                            *static_cast<const property_type*>(value));                                                          \
+                      }),                                                                                                        \
+                   }},                                                                                                           \
    },
 
-#define TG_META_ENUM_BEGIN                                                                \
-   std::array TG_CONCAT(TG_META_MEMBERS_, TG_TYPE(TG_META_JOIN_IDEN))                     \
-   {                                                                                      \
-      ::triglav::meta::Member{                                                            \
-         .role_flags = ::triglav::meta::MemberRole::Property,                             \
-         .name = ::triglav::make_name_id("self"),                                         \
-         .identifier = "self",                                                            \
-         .property =                                                                      \
-            {                                                                             \
-               .type_name = ::triglav::make_name_id(TG_STRING(TG_TYPE(TG_META_JOIN_NS))), \
-               .offset =                                                                  \
-                  {                                                                       \
-                     .offset = 0,                                                         \
-                  },                                                                      \
-            },                                                                            \
+#define TG_META_ENUM_BEGIN                                                             \
+   std::array TG_CONCAT(TG_META_MEMBERS_, TG_TYPE(TG_META_JOIN_IDEN))                  \
+   {                                                                                   \
+      ::triglav::meta::Member{                                                         \
+         .role_flags = ::triglav::meta::MemberRole::Property,                          \
+         .name = ::triglav::make_name_id("self"),                                      \
+         .identifier = "self",                                                         \
+         .property = {                                                                 \
+            .type_name = ::triglav::make_name_id(TG_STRING(TG_TYPE(TG_META_JOIN_NS))), \
+            .offset = {                                                                \
+               .offset = 0,                                                            \
+            },                                                                         \
+         },                                                                            \
       },
 
 #define TG_META_ENUM_END                                                                               \
@@ -721,54 +703,51 @@ concept HasMetaName = requires() {
       .factory = +[]() -> void* { return new TG_TYPE(TG_META_JOIN_NS)(); },                            \
    }};
 
-#define TG_META_ENUM_VALUE(enum_value_name)                                                    \
-   ::triglav::meta::Member{                                                                    \
-      .role_flags = ::triglav::meta::MemberRole::EnumValue,                                    \
-      .name = ::triglav::make_name_id(TG_STRING(enum_value_name)),                             \
-      .identifier = TG_STRING(enum_value_name),                                                \
-      .enum_value =                                                                            \
-         {                                                                                     \
-            .underlying_value = std::to_underlying(TG_TYPE(TG_META_JOIN_NS)::enum_value_name), \
-         },                                                                                    \
+#define TG_META_ENUM_VALUE(enum_value_name)                                                 \
+   ::triglav::meta::Member{                                                                 \
+      .role_flags = ::triglav::meta::MemberRole::EnumValue,                                 \
+      .name = ::triglav::make_name_id(TG_STRING(enum_value_name)),                          \
+      .identifier = TG_STRING(enum_value_name),                                             \
+      .enum_value = {                                                                       \
+         .underlying_value = std::to_underlying(TG_TYPE(TG_META_JOIN_NS)::enum_value_name), \
+      },                                                                                    \
    },
 
-#define TG_META_ENUM_VALUE_STR(enum_value_name, enum_value_str)                                \
-   ::triglav::meta::Member{                                                                    \
-      .role_flags = ::triglav::meta::MemberRole::EnumValue,                                    \
-      .name = ::triglav::make_name_id(TG_STRING(enum_value_name)),                             \
-      .identifier = (enum_value_str),                                                          \
-      .enum_value =                                                                            \
-         {                                                                                     \
-            .underlying_value = std::to_underlying(TG_TYPE(TG_META_JOIN_NS)::enum_value_name), \
-         },                                                                                    \
+#define TG_META_ENUM_VALUE_STR(enum_value_name, enum_value_str)                             \
+   ::triglav::meta::Member{                                                                 \
+      .role_flags = ::triglav::meta::MemberRole::EnumValue,                                 \
+      .name = ::triglav::make_name_id(TG_STRING(enum_value_name)),                          \
+      .identifier = (enum_value_str),                                                       \
+      .enum_value = {                                                                       \
+         .underlying_value = std::to_underlying(TG_TYPE(TG_META_JOIN_NS)::enum_value_name), \
+      },                                                                                    \
    },
 
-#define TG_META_MAP_PROPERTY(prop_name, prop_key_type, value_type)                                                                     \
-   ::triglav::meta::Member{                                                                                                            \
-      .role_flags = ::triglav::meta::MemberRole::Property | ::triglav::meta::MemberRole::Map,                                          \
-      .name = ::triglav::make_name_id(TG_STRING(prop_name)),                                                                           \
-      .identifier = TG_STRING(prop_name),                                                                                              \
-      .property =                                                                                                                      \
-         {                                                                                                                             \
-            .type_name = ::triglav::make_name_id(TG_STRING(value_type)),                                                               \
-            .map = {                                                                                                                   \
-               .key_type = ::triglav::make_name_id(TG_STRING(prop_key_type)),                                                          \
-               .count = [](void* handle) -> size_t { return static_cast<const TG_TYPE(TG_META_JOIN_NS)*>(handle)->prop_name.size(); }, \
-               .first_key = [](void* handle) -> const void* {                                                                          \
-                  return &static_cast<TG_TYPE(TG_META_JOIN_NS)*>(handle)->prop_name.begin()->first;                                    \
-               },                                                                                                                      \
-               .next_key = [](void* handle, const void* key) -> const void* {                                                          \
-                  auto& map = static_cast<TG_TYPE(TG_META_JOIN_NS)*>(handle)->prop_name;                                               \
-                  const auto it = std::next(map.find(*static_cast<const prop_key_type*>(key)));                                        \
-                  if (it == map.end())                                                                                                 \
-                     return nullptr;                                                                                                   \
-                  return &it->first;                                                                                                   \
-               },                                                                                                                      \
-               .get = [](void* handle, const void* key) -> void* {                                                                     \
-                  return &(static_cast<TG_TYPE(TG_META_JOIN_NS)*>(handle)->prop_name[*static_cast<const prop_key_type*>(key)]);        \
-               },                                                                                                                      \
-            },                                                                                                                         \
-         },                                                                                                                            \
+#define TG_META_MAP_PROPERTY(prop_name, prop_key_type, value_type)                                                                  \
+   ::triglav::meta::Member{                                                                                                         \
+      .role_flags = ::triglav::meta::MemberRole::Property | ::triglav::meta::MemberRole::Map,                                       \
+      .name = ::triglav::make_name_id(TG_STRING(prop_name)),                                                                        \
+      .identifier = TG_STRING(prop_name),                                                                                           \
+      .property = {                                                                                                                 \
+         .type_name = ::triglav::make_name_id(TG_STRING(value_type)),                                                               \
+         .map = {                                                                                                                   \
+            .key_type = ::triglav::make_name_id(TG_STRING(prop_key_type)),                                                          \
+            .count = [](void* handle) -> size_t { return static_cast<const TG_TYPE(TG_META_JOIN_NS)*>(handle)->prop_name.size(); }, \
+            .first_key = [](void* handle) -> const void* {                                                                          \
+               return &static_cast<TG_TYPE(TG_META_JOIN_NS)*>(handle)->prop_name.begin()->first;                                    \
+            },                                                                                                                      \
+            .next_key = [](void* handle, const void* key) -> const void* {                                                          \
+               auto& map = static_cast<TG_TYPE(TG_META_JOIN_NS)*>(handle)->prop_name;                                               \
+               const auto it = std::next(map.find(*static_cast<const prop_key_type*>(key)));                                        \
+               if (it == map.end())                                                                                                 \
+                  return nullptr;                                                                                                   \
+               return &it->first;                                                                                                   \
+            },                                                                                                                      \
+            .get = [](void* handle, const void* key) -> void* {                                                                     \
+               return &(static_cast<TG_TYPE(TG_META_JOIN_NS)*>(handle)->prop_name[*static_cast<const prop_key_type*>(key)]);        \
+            },                                                                                                                      \
+         },                                                                                                                         \
+      },                                                                                                                            \
    },
 
 #define TG_META_BODY(class_name)            \

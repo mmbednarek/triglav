@@ -1,5 +1,6 @@
 #pragma once
 
+#include "triglav/Macros.hpp"
 #include "triglav/render_core/RenderCore.hpp"
 #include "vulkan/vulkan_core.h"
 
@@ -11,6 +12,9 @@ class DescriptorAllocator
 {
  public:
    DescriptorAllocator() = default;
+   ~DescriptorAllocator();
+
+   TG_DELETE_ALL(DescriptorAllocator)
 
    render_core::EmptyResult allocate_descriptor_sets(std::span<const VkDescriptorSetLayoutCreateInfo> layout_create_infos,
                                                      std::span<VkDescriptorSet> out_sets);

@@ -98,19 +98,17 @@ int triglav_main(InputArgs& args, IDisplay& display)
    }};
 
    triglav::render_core::BindingBlockCreateInfo binding_block_create_info{
-      .layout =
-         {
-            .name = "default"_name,
-            .bindings =
-               {
-                  triglav::render_core::BindingLayout{
-                     .type = triglav::render_core::ShaderBindingType::StructuredBuffer,
-                     .access = triglav::render_core::ResourceAccess::ReadWrite,
-                     .shader_stages = triglav::render_core::ShaderStage::Compute,
-                     .count = 1,
-                  },
-               },
+      .layout = {
+         .name = "default"_name,
+         .bindings = {
+            triglav::render_core::BindingLayout{
+               .type = triglav::render_core::ShaderBindingType::StructuredBuffer,
+               .access = triglav::render_core::ResourceAccess::ReadWrite,
+               .shader_stages = triglav::render_core::ShaderStage::Compute,
+               .count = 1,
+            },
          },
+      },
       .resource_list = resource_list,
    };
 

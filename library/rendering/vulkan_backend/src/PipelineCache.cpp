@@ -53,6 +53,19 @@ render_core::PipelineHash hash_pipeline_layout(const std::span<const render_core
 
 }// namespace
 
+PipelineCache::~PipelineCache()
+{
+   for (const auto& [key, pipeline] : m_compute_pipelines) {
+      vk().destroy_pipeline(device(), pipeline, alloc_cbs());
+   }
+   for (const auto& [key, pipeline] : m_graphic_pipelines) {
+      vk().destroy_pipeline(device(), pipeline, alloc_cbs());
+   }
+   for (const auto& [key, layout] : m_pipeline_layouts) {
+      vk().destroy_pipeline_layout(device(), layout, alloc_cbs());
+   }
+}
+
 render_core::EmptyResult PipelineCache::get_compute_pipelines(const std::span<const render_core::ComputePipelineState> in_pipelines,
                                                               std::span<VkPipeline> out_pipelines, std::span<VkPipelineLayout> out_layouts)
 {

@@ -31,6 +31,16 @@ std::array<U32Ratio, DESCRIPTOR_TYPE_COUNT> DESCRIPTOR_RATIOS{
 
 constexpr u32 MAX_DESCRIPTOR_COUNT = 256;
 
+DescriptorAllocator::~DescriptorAllocator()
+{
+   for (const auto pool : m_free_pools) {
+      vk().destroy_descriptor_pool(device(), pool, alloc_cbs());
+   }
+   for (const auto pool : m_used_pools) {
+      vk().destroy_descriptor_pool(device(), pool, alloc_cbs());
+   }
+}
+
 render_core::EmptyResult
 DescriptorAllocator::allocate_descriptor_sets(const std::span<const VkDescriptorSetLayoutCreateInfo> layout_create_infos,
                                               std::span<VkDescriptorSet> out_sets)

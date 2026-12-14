@@ -12,12 +12,11 @@ using namespace name_literals;
 
 engine::SystemRegisterer PHYSICS_SYSTEM_REGISTERER{{
    .constructor = [](world::Level& level) -> std::unique_ptr<world::ISystem> { return std::make_unique<PhysicsSystem>(level); },
-   .components =
-      std::vector<Name>{
-         "triglav::Transform3D"_name,
-         "triglav::world::Mesh"_name,
-         "triglav::world::TerrainComponent"_name,
-      },
+   .components = std::vector<Name>{
+      "triglav::Transform3D"_name,
+      "triglav::world::Mesh"_name,
+      "triglav::world::TerrainComponent"_name,
+   },
 }};
 
 PhysicsSystem::PhysicsSystem(world::Level& level) :

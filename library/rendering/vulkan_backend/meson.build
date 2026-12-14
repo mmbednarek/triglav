@@ -1,6 +1,8 @@
 vulkan_backend_sources = files([
 # !GENERATED
         'include/triglav/vulkan_backend/VulkanBackend.hpp',
+        'src/BarrierInsertionPass.cpp',
+        'src/BarrierInsertionPass.hpp',
         'src/Commands.cpp',
         'src/Commands.hpp',
         'src/DescriptorAllocator.cpp',

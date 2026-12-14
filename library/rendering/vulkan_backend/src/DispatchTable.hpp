@@ -46,12 +46,14 @@
    TG_PROC(vkDestroyDescriptorSetLayout, destroy_descriptor_set_layout)     \
    TG_PROC(vkUpdateDescriptorSets, update_descriptor_sets)                  \
    TG_PROC(vkCreatePipelineLayout, create_pipeline_layout)                  \
+   TG_PROC(vkDestroyPipelineLayout, destroy_pipeline_layout)                \
    TG_PROC(vkGetDeviceQueue, get_device_queue)                              \
    TG_PROC(vkQueueSubmit, queue_submit)                                     \
    TG_PROC(vkWaitForFences, wait_for_fences)                                \
    TG_PROC(vkAllocateCommandBuffers, allocate_command_buffers)              \
    TG_PROC(vkAllocateDescriptorSets, allocate_descriptor_sets)              \
    TG_PROC(vkCreateComputePipelines, create_compute_pipelines)              \
+   TG_PROC(vkDestroyPipeline, destroy_pipeline)                             \
    TG_PROC(vkCreateGraphicsPipelines, create_graphics_pipelines)            \
    TG_PROC(vkCreateFence, create_fence)                                     \
    TG_PROC(vkDestroyFence, destroy_fence)                                   \
