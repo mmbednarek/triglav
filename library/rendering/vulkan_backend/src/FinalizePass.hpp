@@ -1,9 +1,10 @@
 #pragma once
 
+#include "Commands.hpp"
+
 #include "triglav/render_core/CommandList.hpp"
 #include "triglav/render_core/CompilationContext.hpp"
 #include "triglav/render_core/detail/Commands.hpp"
-#include "vulkan/vulkan_core.h"
 
 #include <vulkan/vulkan.h>
 
@@ -20,6 +21,7 @@ class FinalizePass
    void visit(render_core::CommandHeader* position, const render_core::detail::cmd::CopyBuffer& copy_buffer) const;
    void visit(render_core::CommandHeader* position, const render_core::detail::cmd::BindComputePipeline& bind_compute_pipeline);
    void visit(render_core::CommandHeader* position, const render_core::detail::cmd::BindBindingBlock& bind_binding_block) const;
+   void visit(render_core::CommandHeader* position, const cmd::VulkanBufferMemoryBarrier& buffer_memory_barrier) const;
 
    void run();
 

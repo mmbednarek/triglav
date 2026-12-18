@@ -2,6 +2,7 @@
 
 #include "DispatchTable.hpp"
 #include "GlobalState.hpp"
+#include "vulkan/vulkan_core.h"
 
 #include <vulkan/vulkan.h>
 
@@ -51,6 +52,14 @@ void FinalizePass::visit(render_core::CommandHeader* /*position*/,
 
    VkDescriptorSet desc_set = std::bit_cast<VkDescriptorSet>(bind_binding_block.block);
    vk().cmd_bind_descriptor_sets(m_cmd_buffer, m_active_pipeline_bind_point, m_active_pipeline_layout, 0, 1, &desc_set, 0, nullptr);
+}
+
+void FinalizePass::visit(render_core::CommandHeader* /*position*/, const cmd::VulkanBufferMemoryBarrier& buffer_memory_barrier) const
+{
+   VkDependencyInfo dependency_info{VK_STRUCTURE_TYPE_DEPENDENCY_INFO};
+   dependency_info.pBufferMemoryBarriers = &buffer_memory_barrier.barrier;
+   dependency_info.bufferMemoryBarrierCount = 1;
+   vk().cmd_pipeline_barrier_2(m_cmd_buffer, &dependency_info);
 }
 
 void FinalizePass::run()

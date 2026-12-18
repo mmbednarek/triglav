@@ -9,6 +9,7 @@
 #include "Job.hpp"
 #include "Util.hpp"
 
+#include "src/BarrierInsertionPass.hpp"
 #include "triglav/render_core/CompilationContext.hpp"
 #include "triglav/render_core/PipelineConstructPass.hpp"
 #include "triglav/render_core/RenderCore.hpp"
@@ -250,6 +251,9 @@ ren::Result<ren::JobHandle> Device::compile_job(ren::CompilationContext& context
 
    VkResult res;
 
+   BarrierInsertionPass barrier_insertion_pass(context);
+   barrier_insertion_pass.run();
+
    VkCommandBuffer cmd_buffer;
    res = vk().allocate_command_buffers(device(), &allocate_info, &cmd_buffer);
    if (res != VK_SUCCESS)
@@ -307,6 +311,16 @@ render_core::EmptyResult Device::execute_and_await(const render_core::JobHandle 
       return std::unexpected(map_vulkan_result(result));
 
    return ren::OK;
+}
+
+render_core::Result<const render_core::BindingBlockCreateInfo*>
+Device::get_binding_block_create_info(render_core::BindingBlock binding_block)
+{
+   auto it = m_binding_block_create_infos.find(binding_block.address);
+   if (it == m_binding_block_create_infos.end())
+      return std::unexpected(render_core::Status::ResourceNotFound);
+
+   return &it->second;
 }
 
 VkDevice Device::logical() const

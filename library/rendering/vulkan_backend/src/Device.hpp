@@ -38,6 +38,9 @@ class Device : public render_core::IDevice
 
    [[nodiscard]] render_core::EmptyResult execute_and_await(render_core::JobHandle job) override;
 
+   [[nodiscard]] render_core::Result<const render_core::BindingBlockCreateInfo*>
+   get_binding_block_create_info(render_core::BindingBlock binding_block);
+
    [[nodiscard]] VkDevice logical() const;
    [[nodiscard]] VkPhysicalDevice physical() const;
 
@@ -46,6 +49,7 @@ class Device : public render_core::IDevice
    VkDevice m_device;
 
    std::map<std::uintptr_t, VmaAllocation> m_vma_allocations;
+   std::map<std::uintptr_t, render_core::BindingBlockCreateInfo> m_binding_block_create_infos;
 };
 
 }// namespace triglav::vulkan_backend

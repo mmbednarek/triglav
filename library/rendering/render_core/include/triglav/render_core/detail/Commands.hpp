@@ -53,6 +53,7 @@ enum class CommandID
 #define TG_CMD(cmd) cmd,
    TG_RENDER_COMMAND_LIST
 #undef TG_CMD
+      VulkanBufferMemoryBarrier,
 };
 
 struct PassRenderTarget

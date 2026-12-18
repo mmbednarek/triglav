@@ -65,7 +65,8 @@
    TG_PROC(vkCmdDispatch, cmd_dispatch)                                     \
    TG_PROC(vkCmdCopyBuffer, cmd_copy_buffer)                                \
    TG_PROC(vkCmdBindPipeline, cmd_bind_pipeline)                            \
-   TG_PROC(vkCmdBindDescriptorSets, cmd_bind_descriptor_sets)
+   TG_PROC(vkCmdBindDescriptorSets, cmd_bind_descriptor_sets)               \
+   TG_PROC(vkCmdPipelineBarrier2, cmd_pipeline_barrier_2)
 
 
 namespace triglav::vulkan_backend {

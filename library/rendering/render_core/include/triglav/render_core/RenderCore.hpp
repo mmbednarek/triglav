@@ -255,6 +255,7 @@ enum class Status
    OutOfHostMemory,
    InvalidArgument,
    ShaderNotFound,
+   ResourceNotFound,
    Unsupported,
 };
 
@@ -358,6 +359,19 @@ struct BindingBlockCreateInfo
 struct BindingBlock
 {
    uintptr_t address;
+};
+
+struct DynamicBinding
+{
+   Name binding_name;
+   Name bound_resource;
+   ShaderBindingType binding_type;
+};
+
+struct DynamicBindingBlock
+{
+   Name block_name;
+   std::vector<DynamicBinding> bindings;
 };
 
 inline u32 calculate_mip_count(const Vector2i& dims)
