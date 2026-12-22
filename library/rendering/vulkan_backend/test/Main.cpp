@@ -6,6 +6,7 @@
 #include "triglav/io/Logging.hpp"
 #include "triglav/project/Name.hpp"
 #include "triglav/project/PathManager.hpp"
+#include "triglav/render_core/GraphBuilder.hpp"
 #include "triglav/render_core/JobBuilder.hpp"
 #include "triglav/render_core/RenderCore.hpp"
 #include "triglav/resource/ResourceManager.hpp"
@@ -17,10 +18,22 @@
 
 TG_PROJECT_NAME(triglav_vulkan_backend_test)
 
+using triglav::make_span;
 using triglav::desktop::IDisplay;
 using triglav::desktop::InputArgs;
 using triglav::desktop::WindowAttribute;
 using triglav::engine::Engine;
+using triglav::render_core::BindingBlock;
+using triglav::render_core::BindingBlockCreateInfo;
+using triglav::render_core::BindingLayout;
+using triglav::render_core::Buffer;
+using triglav::render_core::BufferCreateInfo;
+using triglav::render_core::BufferUsage;
+using triglav::render_core::ComputePass;
+using triglav::render_core::GraphBuilder;
+using triglav::render_core::ResourceAccess;
+using triglav::render_core::ShaderBindingType;
+using triglav::render_core::ShaderStage;
 using triglav::resource::ResourceManager;
 
 using namespace triglav::string_literals;
@@ -61,20 +74,18 @@ int triglav_main(InputArgs& args, IDisplay& display)
 
    awaiter.await();
 
-   std::array<triglav::render_core::BufferCreateInfo, 2> buffer_infos{
-      triglav::render_core::BufferCreateInfo{
+   std::array buffer_infos{
+      BufferCreateInfo{
          .buffer_size = 16 * sizeof(triglav::u32),
-         .usage = triglav::render_core::BufferUsage::UnorderedAccess | triglav::render_core::BufferUsage::TransferSrc |
-                  triglav::render_core::BufferUsage::TransferDst,
+         .usage = BufferUsage::UnorderedAccess | BufferUsage::TransferSrc | BufferUsage::TransferDst,
       },
-      triglav::render_core::BufferCreateInfo{
+      BufferCreateInfo{
          .buffer_size = 16 * sizeof(triglav::u32),
-         .usage = triglav::render_core::BufferUsage::Stage | triglav::render_core::BufferUsage::TransferSrc |
-                  triglav::render_core::BufferUsage::TransferDst,
+         .usage = BufferUsage::Stage | BufferUsage::TransferSrc | BufferUsage::TransferDst,
       },
    };
 
-   std::array<triglav::render_core::Buffer, 2> buffers{};
+   std::array<Buffer, 2> buffers{};
 
    if (const auto res = device.create_buffers(buffer_infos, buffers); !res.has_value())
       return EXIT_FAILURE;
@@ -97,24 +108,50 @@ int triglav_main(InputArgs& args, IDisplay& display)
       .buffers = {&buffers[0], 1},
    }};
 
-   triglav::render_core::BindingBlockCreateInfo binding_block_create_info{
-      .layout = {
-         .name = "default"_name,
-         .bindings = {
-            triglav::render_core::BindingLayout{
-               .type = triglav::render_core::ShaderBindingType::StructuredBuffer,
-               .access = triglav::render_core::ResourceAccess::ReadWrite,
-               .shader_stages = triglav::render_core::ShaderStage::Compute,
-               .count = 1,
-            },
+   BindingBlockCreateInfo binding_block_create_info{
+      .layout =
+         {
+            .name = "default"_name,
+            .bindings =
+               {
+                  BindingLayout{
+                     .type = ShaderBindingType::StructuredBuffer,
+                     .access = ResourceAccess::ReadWrite,
+                     .shader_stages = ShaderStage::Compute,
+                     .count = 1,
+                  },
+               },
          },
-      },
       .resource_list = resource_list,
    };
 
-   triglav::render_core::BindingBlock binding_block{};
-   if (!device.create_binding_blocks({&binding_block_create_info, 1}, {&binding_block, 1}).has_value())
+   BindingBlock binding_block{};
+   if (!device.create_binding_blocks(make_span(binding_block_create_info), make_span(binding_block)).has_value())
       return EXIT_FAILURE;
+
+   {
+      GraphBuilder graph_builder;
+
+      graph_builder.import_buffer("work_buffer"_name, buffers[0]);
+      graph_builder.import_buffer("staging_buffer"_name, buffers[1]);
+
+      graph_builder.copy_buffer("host_to_device"_name, "staging_buffer"_name, "work_buffer"_name);
+
+      TG_COMPUTE_PASS("produce_values"_name, graph_builder, pass)
+      {
+         pass.bind_shader("testing/shader/compute_test.cshader"_rc);
+         pass.bind_structured_buffer("buffer"_name, "work_buffer"_name);
+         pass.dispatch({1, 1, 1});
+      }
+
+      graph_builder.copy_buffer("device_to_host"_name, "work_buffer"_name, "staging_buffer"_name);
+
+      graph_builder.finalize();
+
+      if (!device.compile_graph(graph_builder).has_value()) {
+         return EXIT_FAILURE;
+      }
+   }
 
    triglav::render_core::JobBuilder builder;
 

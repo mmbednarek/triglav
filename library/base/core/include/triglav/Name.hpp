@@ -22,7 +22,7 @@ class TypedName
  public:
    static constexpr auto resource_type = CResourceType;
 
-   constexpr explicit TypedName() :
+   constexpr TypedName() :
        m_name(0)
    {
    }

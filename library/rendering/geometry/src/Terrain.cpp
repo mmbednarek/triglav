@@ -35,14 +35,16 @@ BoundingBox Terrain::MipLevel::bounding_box(const Terrain& terrain, const Vector
    const auto ndc_min = 2.0f * (offset.cast<Vector2>() / dimensions.cast<Vector2>()) - Vector2{1};
    const auto ndc_max = 2.0f * ((offset.cast<Vector2>() + Vector2{1}) / dimensions.cast<Vector2>()) - Vector2{1};
    return BoundingBox{
-      .min = Vector3{
-         ndc_min * terrain.m_half_world_size.xy(),
-         0.0f,
-      },
-      .max = Vector3{
-         ndc_max * terrain.m_half_world_size.xy(),
-         this->get(offset) * terrain.m_half_world_size.z,
-      },
+      .min =
+         Vector3{
+            ndc_min * terrain.m_half_world_size.xy(),
+            0.0f,
+         },
+      .max =
+         Vector3{
+            ndc_max * terrain.m_half_world_size.xy(),
+            this->get(offset) * terrain.m_half_world_size.z,
+         },
    };
 }
 

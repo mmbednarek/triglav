@@ -278,6 +278,11 @@ ren::Result<ren::JobHandle> Device::compile_job(ren::CompilationContext& context
    return ren::JobHandle{std::bit_cast<uintptr_t>(job)};
 }
 
+render_core::Result<render_core::GraphHandle> Device::compile_graph(const render_core::GraphBuilder& /*builder*/)
+{
+   return std::unexpected(render_core::Status::InvalidArgument);
+}
+
 render_core::EmptyResult Device::destroy_jobs(std::span<const render_core::JobHandle> /*jobs*/)
 {
    // TODO: Implement

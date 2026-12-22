@@ -265,10 +265,11 @@ LevelBVH::Node* leaf_from_entity_id(const world::Level& level, const world::Enti
       .parent = nullptr,
       .bounding_box = transformed_bb,
       .is_leaf_node = true,
-      .leaf = {
-         .entity_id = entity_id,
-         .inv_transform = transform_matrix.inverse(),
-      },
+      .leaf =
+         {
+            .entity_id = entity_id,
+            .inv_transform = transform_matrix.inverse(),
+         },
    };
 }
 
@@ -319,9 +320,10 @@ LevelBVH::Node* build_bvh(std::span<LevelBVH::Node*> nodes, LevelBVH::Node* pare
       .parent = parent,
       .bounding_box = bb,
       .is_leaf_node = false,
-      .internal = {
-         .max_surface_area = EXTENSION_MULTIPLIER * bb.half_surface_area(),
-      },
+      .internal =
+         {
+            .max_surface_area = EXTENSION_MULTIPLIER * bb.half_surface_area(),
+         },
    };
    node->internal.left = build_bvh(nodes.subspan(0, mid), node);
    node->internal.right = build_bvh(nodes.subspan(mid, nodes.size() - mid), node);

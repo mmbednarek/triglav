@@ -35,18 +35,18 @@ void BarrierInsertionPass::visit(render_core::CommandHeader* position, const ren
 }
 
 void BarrierInsertionPass::visit(render_core::CommandHeader* /*position*/,
-                                 const render_core::detail::cmd::BindBindingBlock& bind_binding_block)
+                                 const render_core::detail::cmd::BindBindingBlock& /*bind_binding_block*/)
 {
-   auto info = gs().device->get_binding_block_create_info(bind_binding_block.block);
-   if (!info.has_value())
-      return;
-
-   const render_core::BindingBlockCreateInfo& create_info = **info;
-
-   for (u32 i = 0; i < create_info.resource_list.size(); ++i) {
-      const auto& res = create_info.resource_list[i];
-      const auto& binding = create_info.layout.bindings[i];
-   }
+   // auto info = gs().device->get_binding_block_create_info(bind_binding_block.block);
+   // if (!info.has_value())
+   //    return;
+   //
+   // const render_core::BindingBlockCreateInfo& create_info = **info;
+   //
+   // for (u32 i = 0; i < create_info.resource_list.size(); ++i) {
+   //    const auto& res = create_info.resource_list[i];
+   //    const auto& binding = create_info.layout.bindings[i];
+   // }
 }
 
 void BarrierInsertionPass::run()

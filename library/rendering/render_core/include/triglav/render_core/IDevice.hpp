@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CompilationContext.hpp"
+#include "GraphBuilder.hpp"
 #include "RenderCore.hpp"
 
 #include <span>
@@ -26,6 +27,7 @@ class IDevice
    [[nodiscard]] virtual EmptyResult unmap_buffer(Buffer buffer) = 0;
 
    [[nodiscard]] virtual Result<JobHandle> compile_job(CompilationContext& context) = 0;
+   [[nodiscard]] virtual Result<GraphHandle> compile_graph(const GraphBuilder& builder) = 0;
    [[nodiscard]] virtual EmptyResult execute_and_await(JobHandle job) = 0;
    [[nodiscard]] virtual EmptyResult destroy_jobs(std::span<const JobHandle> jobs) = 0;
 };

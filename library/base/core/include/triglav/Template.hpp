@@ -159,4 +159,13 @@ concept TaggedClass = requires {
 template<typename T>
 concept Numeric = std::integral<T> || std::floating_point<T>;
 
+template<typename T>
+[[nodiscard]] constexpr std::span<T> make_span(T& obj) noexcept
+{
+   return std::span<T>{&obj, 1};
+}
+
+template<typename T>
+[[nodiscard]] constexpr std::span<T> make_span(T&& obj) = delete;
+
 }// namespace triglav

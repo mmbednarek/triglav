@@ -26,6 +26,14 @@ constexpr u64 load_u64_le(const char* ptr)
 
 }// namespace detail
 
+constexpr u64 next_hash(u64 base, u64 nonce = 0) noexcept
+{
+   // Combine base hash with a domain-separated counter so consecutive calls
+   // with advancing nonces don't fall into short cycles.
+   const std::uint64_t state = base ^ (nonce * 0xD6E8FEB86659FD93ULL + 0xA0761D6478BD642FULL);
+   return detail::mix_hash(state);
+}
+
 struct HashState
 {
    u64 seed = 0xcbf29ce484222325ULL;

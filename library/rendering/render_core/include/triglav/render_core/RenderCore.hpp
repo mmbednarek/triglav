@@ -333,6 +333,11 @@ struct JobHandle
    uintptr_t address;
 };
 
+struct GraphHandle
+{
+   uintptr_t address;
+};
+
 enum class Backend
 {
    Vulkan,
@@ -370,7 +375,6 @@ struct DynamicBinding
 
 struct DynamicBindingBlock
 {
-   Name block_name;
    std::vector<DynamicBinding> bindings;
 };
 
